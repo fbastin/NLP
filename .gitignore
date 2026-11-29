@@ -117,6 +117,7 @@ acs-*.bib
 
 # gnuplottex
 *-gnuplottex-*
+*.gnuploterrors
 
 # gregoriotex
 *.gaux
@@ -274,3 +275,17 @@ TSWLatexianTemp*
 
 # Makeindex log files
 *.lpz
+
+# Les PDF compilés vont dans pdf/ uniquement, jamais à côté des sources
+slides/*.pdf
+
+# Fichiers temporaires du système et des éditeurs
+.DS_Store
+*.swp
+*~
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Julia : le manifeste de code/ est résolu sur chaque machine par Pkg.instantiate()
+code/Manifest*.toml
