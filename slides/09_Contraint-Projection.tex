@@ -139,7 +139,7 @@ Le {\red cône tangent $T_{\cX}(x)$} est la collection des vecteurs tangents à 
 \end{defn}	
 
 \begin{defn}[Cône normal]
-Le {\red cône normal $N_{\cX}(x)$} est le complément orthogonal de $T_{\cX}(x)$, i.e.
+Le {\red cône normal $N_{\cX}(x)$} est le cône polaire de $T_{\cX}(x)$, i.e.
 \[
 N_{\cX}(x) = \lbrace v\ |\ v^Tw \leq 0,\ \forall w \in T_{\cX}(x) \rbrace.
 \]
@@ -213,72 +213,68 @@ Le cône tangent est la \textbf{fermeture} du cône des directions réalisables 
 \frametitle{Illustration graphique}
 
 \begin{center}
-\begin{tikzpicture}[scale=0.85]
-
-  %% ---- CAS 1 : point au sommet d'un secteur angulaire ----
-  \begin{scope}[xshift=-4.2cm]
-    % Cône normal N(x) : triangle sombre à gauche
-    \fill[blue!80!black]
-      (0,0) -- (-2.2, 1.1) -- (-2.2,-1.1) -- cycle;
-    % Ensemble Omega : secteur convexe (cyan)
-    \fill[cyan!60]
-      (0,0) -- (2.2, 1.0) -- (2.5, 0) -- (2.2,-1.0) -- cycle;
-    % Contour : seulement les deux arêtes depuis x (pas le bord droit)
-    \draw[blue!80!black, thick] (0,0) -- (2.2, 1.0);
-    \draw[blue!80!black, thick] (0,0) -- (2.2,-1.0);
-    % Point x
-    \fill (0,0) circle (2pt) node[above right=1pt] {$x$};
-    % Labels
-    \node[white, font=\small] at (-1.3, 0)    {$N_\Omega(x)$};
-    \node[cyan!30!black, font=\small]  at (1.9, 0.75) {$\Omega$};
-    \node[cyan!30!black, font=\small]  at (1.6,-0.65) {$T_\Omega(x)$};
+\begin{tikzpicture}[x=0.73cm,y=0.73cm,>=latex,font=\footnotesize]
+  % X : un disque de centre (1.7,0) et de rayon 1, avec les deux tangentes issues de l'origine (demi-angle 36.03 degrés)
+  \def\setX{(0,0) -- (36.03:1.3748) arc (126.03:-126.03:1) -- cycle}
+  % ---------------- (a) point intérieur
+  \begin{scope}
+    \clip (-1.7,-1.8) rectangle (4.0,1.8);
+    \fill[blue!8] (-1.7,-1.8) rectangle (4.0,1.8);
+    \fill[blue!30] \setX;
+    \draw[blue,line width=0.8pt] \setX;
+    \foreach \a in {0,45,...,315} \draw[->,blue!60!black] (1.6,0) -- ++(\a:0.6);
+    \fill (1.6,0) circle (2pt);
   \end{scope}
-
-  %% ---- CAS 2 : point sur la frontière parabolique de Omega ----
-  \begin{scope}[xshift=2.8cm]
-    % Omega : région délimitée à gauche par une parabole x = y^2/2 - 1.5
-    % et à droite par x = 1.5 (bord droit droit)
-    % La parabole : x = t^2/1.8 - 1.4, y = t, pour t in [-1.6, 1.6]
-    \fill[cyan!60]
-      plot[domain=-1.6:1.6, samples=40] ({(\x)^2/1.8 - 1.4}, \x)
-      -- (1.5, 1.6) -- (1.5,-1.6) -- cycle;
-    \draw[blue!80!black, thick]
-      plot[domain=-1.6:1.6, samples=40] ({(\x)^2/1.8 - 1.4}, \x);
-    % x est le point sur la parabole à t=0 : (−1.4, 0)
-    \coordinate (X) at (-1.4, 0);
-    % Tangente à la parabole en x : dx/dt = 2t/1.8 = 0, dy/dt = 1 => tangente verticale
-    % Demi-espace tangent : x <= -1.4 (intérieur) => T_Omega(x) est le demi-espace x >= -1.4
-    % Normale extérieure : direction (-1, 0)
-    % Cône tangent : demi-espace délimité par la tangente verticale en x
-    \fill[cyan!20]
-      (-1.4,-1.8) -- (1.8,-1.8) -- (1.8,1.8) -- (-1.4,1.8) -- cycle;
-    % Redessiner Omega par-dessus
-    \fill[cyan!60]
-      plot[domain=-1.6:1.6, samples=40] ({(\x)^2/1.8 - 1.4}, \x)
-      -- (1.5, 1.6) -- (1.5,-1.6) -- cycle;
-    \draw[blue!80!black, thick]
-      plot[domain=-1.6:1.6, samples=40] ({(\x)^2/1.8 - 1.4}, \x);
-    % Droite tangente verticale (pointillés)
-    \draw[cyan!50!black, dashed, thick] (-1.4,-1.8) -- (-1.4,1.8);
-    % Cône normal : demi-droite horizontale vers la gauche
-    \draw[->, blue!80!black, very thick] (X) -- (-2.8, 0);
-    % Point x
-    \fill (X) circle (2pt) node[above right=1pt] {$x$};
-    % Labels
-    \node[blue!80!black, font=\small] at (-2.3, 0.28) {$N_\Omega(x)$};
-    \node[cyan!30!black, font=\small] at (0.6,  0.8)  {$\Omega$};
-    \node[cyan!30!black, font=\small] at (0.5, -1.6)  {$T_\Omega(x)$};
+  \node[inner sep=1pt] at (2.35,0.3) {$x$};
+  \node[blue!60!black] at (-0.5,1.35) {$T_{\cX}(x)$};
+  \node[blue!50!black] at (2.1,-0.72) {$\cX$};
+  \node[align=center,font=\scriptsize,anchor=north] at (1.15,-2.0)
+    {(a) point intérieur :\\toute direction est tangente,\\$T_{\cX}(x) = \bbR^n$, $N_{\cX}(x) = \lbrace 0 \rbrace$};
+  % ---------------- (b) point régulier de la frontière
+  \begin{scope}[xshift=4.5cm]
+    \begin{scope}
+      \clip (-1.7,-1.8) rectangle (4.0,1.8);
+      \fill[blue!8] (-1.7,-1.8) rectangle (2.7,1.8);
+      \fill[blue!30] \setX;
+      \draw[blue,line width=0.8pt] \setX;
+      \draw[blue!60!black,dashed] (2.7,-1.8) -- (2.7,1.8);
+      \draw[->,red,line width=1.2pt] (2.7,0) -- (3.9,0);
+      \fill (2.7,0) circle (2pt);
+    \end{scope}
+    \node[inner sep=1pt] at (2.42,-0.3) {$x$};
+    \node[blue!60!black] at (-0.5,1.35) {$T_{\cX}(x)$};
+    \node[blue!50!black] at (1.7,-0.5) {$\cX$};
+    \node[red] at (3.55,0.45) {$N_{\cX}(x)$};
+    \node[align=center,font=\scriptsize,anchor=north] at (1.15,-2.0)
+      {(b) point lisse de la frontière :\\$T_{\cX}(x)$ est un demi-espace,\\$N_{\cX}(x)$ la normale extérieure};
   \end{scope}
-
+  % ---------------- (c) coin
+  \begin{scope}[xshift=9.0cm]
+    \begin{scope}
+      \clip (-1.7,-1.8) rectangle (4.0,1.8);
+      \fill[blue!8] (0,0) -- (36.03:6) -- (-36.03:6) -- cycle;
+      \draw[blue!60!black,dashed] (36.03:6) -- (0,0) -- (-36.03:6);
+      \fill[red!25] (0,0) -- (126.03:1.6) arc (126.03:233.97:1.6) -- cycle;
+      \draw[red,line width=0.9pt] (126.03:1.6) -- (0,0) -- (233.97:1.6);
+      \fill[blue!30] \setX;
+      \draw[blue,line width=0.8pt] \setX;
+      \draw[gray!60!black,line width=0.4pt] (36.03:0.24) -- ++(126.03:0.24) -- (126.03:0.24);
+      \draw[gray!60!black,line width=0.4pt] (-36.03:0.24) -- ++(-126.03:0.24) -- (-126.03:0.24);
+      \fill (0,0) circle (2pt);
+    \end{scope}
+    \node[inner sep=1pt] at (0.42,0) {$x$};
+    \node[blue!60!black] at (3.05,1.35) {$T_{\cX}(x)$};
+    \node[blue!50!black] at (1.9,0) {$\cX$};
+    \node[red] at (-0.85,0) {$N_{\cX}(x)$};
+    \node[align=center,font=\scriptsize,anchor=north] at (1.15,-2.0)
+      {(c) coin : $T_{\cX}(x)$ est le cône\\engendré par $\cX - x$,\\$N_{\cX}(x)$ son polaire};
+  \end{scope}
 \end{tikzpicture}
 \end{center}
 
 \smallskip
 {\footnotesize
-Gauche : $x$ au sommet de $\Omega$ — $T_\Omega(x)$ est le cône des directions réalisables depuis $x$,
-$N_\Omega(x)$ est le cône des directions opposées.
-\quad
-Droite : $x$ sur la frontière courbe de $\Omega$ — $T_\Omega(x)$ est le demi-espace délimité par la tangente en $x$, $N_\Omega(x)$ est la demi-droite normale extérieure.}
+Un ensemble convexe $\cX$ en trois de ses points ; les deux cônes sont dessinés translatés en $x$. $N_{\cX}(x)$ rassemble les vecteurs qui font un angle d'au moins $90^{\circ}$ avec toutes les directions tangentes : plus le coin de $\cX$ est aigu, plus $T_{\cX}(x)$ est étroit et plus $N_{\cX}(x)$ est large ; leurs côtés sont orthogonaux.}
 
 \end{frame}
 
