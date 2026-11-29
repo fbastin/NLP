@@ -18,9 +18,7 @@
 \def\cB{\mathcal{B}}
 \def\cV{\mathcal{V}}
 
-\usepackage{gnuplottex}
-% This variables allows to conditional generate the Gnuplot figures.
-\def \gnuplotx {Generate the figures}
+\usepackage{tikz}
 
 \input{../sty/macros}
 
@@ -174,29 +172,45 @@ Un minimiseur local strict n'est pas toujours isolé, mais tout minimiseur local
 
 \end{frame}
 
-\begin{frame}[fragile]
+\begin{frame}
 \frametitle{Exemple}
 
 (Tiré de Nocedal et Wright)
 Considérons la fonction suivante:
 \[
-f(x) = x^4 \cos{\frac{1}{x}} +2x^4.
+f(x) = x^4 \cos{\frac{1}{x}} +2x^4 = x^4 \left( 2 + \cos \frac{1}{x} \right), \quad f(0) = 0.
 \]
 
-\mbox{}
+\begin{columns}[c]
+\begin{column}{0.52\textwidth}
+\small
+$f(x) \in C^2$ (deux fois continûment différentiable) et est comprise entre $x^4$ et $3x^4$: elle a un minimum local strict en $x^* = 0$.
 
-$f(x) \in C^2$ (deux fois continûment différentiable) et a un minimum local strict en $x^* = 0$.
-Toutefois, tout voisinage de $x^*$ contient d'autres minimums locaux stricts.
-%, et nous pouvons extraire une séquence telle que $x_n \rightarrow 0$, comme $n \rightarrow \infty$.
+\medskip
 
-%\ifx \gnuplotx \undefined
-%\else
-\begin{center}
-	\begin{gnuplot}[terminal=cairolatex,scale=0.5]
-plot [-0.1:0.1][0:0.00015]x*x*x*x*(cos(1/x)+2) title '$x^4\left(\cos\left(\frac{1}{x}\right)+2\right)$'
-	\end{gnuplot}
-\end{center}
-%\fi
+Toutefois, tout voisinage de $x^*$ contient d'autres minimums locaux stricts: $x^*$ n'est pas isolé.
+
+\medskip
+
+{\footnotesize Les oscillations de $f$, d'amplitude $x^4$, sont invisibles à l'échelle d'un graphique.
+La figure représente $\sqrt{f}$, qui a les mêmes minimiseurs que $f$, entre ses enveloppes $x^2$ et $\sqrt{3}\,x^2$.}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[x=20cm, y=95cm, >=latex]
+  \draw[->] (-0.135,0) -- (0.14,0) node[below] {\scriptsize $x$};
+  \draw[->] (0,-0.001) -- (0,0.026) node[left] {\scriptsize $\sqrt{f(x)}$};
+  \draw[gray, dashed] plot[domain=-0.115:0.115, samples=60] (\x, {\x*\x});
+  \draw[gray, dashed] plot[domain=-0.115:0.115, samples=60] (\x, {1.7320508*\x*\x});
+  \draw[thick, blue] plot[domain=0.008:0.115, samples=500] (\x, {\x*\x*sqrt(2+cos(deg(1/\x)))});
+  \draw[thick, blue] plot[domain=-0.115:-0.008, samples=500] (\x, {\x*\x*sqrt(2+cos(deg(1/\x)))});
+  \fill[red] (0,0) circle (1.5pt);
+  \node[below left] at (0,0) {\scriptsize $0$};
+  \node[gray, right] at (0.115,0.0229) {\scriptsize $\sqrt{3}\,x^2$};
+  \node[gray, right] at (0.115,0.0132) {\scriptsize $x^2$};
+\end{tikzpicture}
+\end{column}
+\end{columns}
 
 \end{frame}
 
