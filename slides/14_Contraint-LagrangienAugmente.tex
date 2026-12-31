@@ -1,0 +1,1203 @@
+\documentclass[t,usepdftitle=false,aspectratio=169]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usetheme{Singapore}
+\usepackage{xcolor}
+\setbeamertemplate{footline}[frame number]
+
+\title[IFT6515]{IFT 6515\\Fonctions à plusieurs variables\\Optimisation avec contraintes\\Méthode du Lagrangien augmenté}
+\author[Fabian Bastin]{Fabian Bastin\\DIRO\\Université de Montréal}
+\date{}
+
+\usepackage{enumerate}
+\usepackage[francais]{babel}
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+\newtheorem{defn}{Définition}
+\newtheorem{lem}{Lemme}
+\newtheorem{thm}{Théorème}
+\newtheorem{coro}{Corollaire}
+
+\def\red{\color{red}}
+\def\blue{\color{blue}}
+
+\def\cA{\mathcal{A}}
+\def\cE{\mathcal{E}}
+\def\cI{\mathcal{I}}
+\def\cX{\mathcal{X}}
+
+\def\NN{\mathbb{N}}
+\def\RR{\mathbb{R}}
+
+\begin{document}
+\frame{\titlepage}
+
+% ------------------------------------------------------------------------------
+% Motivation
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Motivations}
+
+Nous reprenons le problème avec contraintes d'égalité
+\begin{align*}
+\min_{x \in \RR^n}\ & f(x) \\
+\mbox{t.q. } & g(x) = 0,
+\end{align*}
+où $f: \RR^n \rightarrow \RR$ et $g: \RR^n \rightarrow \RR^m$ sont deux fois continûment différentiables.
+
+\mbox{}
+
+Les deux pénalités déjà vues ont chacune un défaut.
+\begin{itemize}
+\item
+{\blue Pénalité quadratique}: lisse, mais inexacte. Il faut $\mu \rightarrow 0$, et le conditionnement de $\nabla^2 \Phi_{\mu}$ croît en $O(1/\mu)$.
+\item
+{\blue Pénalité $\ell_1$}: exacte, mais non différentiable aux points réalisables.
+\end{itemize}
+
+\mbox{}
+
+But: une fonction {\red lisse}, dont les minimiseurs approchent $x^*$ avec une précision arbitraire {\red sans faire tendre $\mu$ vers 0}.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{D'où vient l'erreur de la pénalité quadratique?}
+
+Un minimiseur $x_{\mu}$ de $\Phi_{\mu}(x) = f(x) + \frac{1}{2\mu}\|g(x)\|^2$ vérifie
+$$
+\nabla f(x_{\mu}) + J(x_{\mu})^T \frac{g(x_{\mu})}{\mu} = 0.
+$$
+Nous avons vu que $g(x_{\mu})/\mu \rightarrow y^*$ quand $\mu \rightarrow 0$, de sorte que
+$$
+g(x_{\mu}) \approx \mu y^*.
+$$
+
+\begin{itemize}
+\item
+La violation est {\red systématique}: à $\mu$ fixé, elle ne disparaît que si $y^* = 0$.
+\item
+Mais elle est aussi {\red prévisible}, dès que nous disposons d'une estimation de $y^*$.
+\end{itemize}
+
+\mbox{}
+
+Idée: décaler les contraintes pour compenser. Au lieu de pénaliser l'écart de $g(x)$ à 0, nous pénalisons l'écart de $g(x)$ à $-\mu y$, où $y$ estime $y^*$:
+$$
+\min_{x \in \RR^n}\ f(x) + \frac{1}{2\mu} \| g(x) + \mu y \|^2.
+$$
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Définition
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Lagrangien augmenté}
+
+En développant le carré,
+$$
+f(x) + \frac{1}{2\mu} \| g(x) + \mu y \|^2 = f(x) + y^Tg(x) + \frac{1}{2\mu} \| g(x) \|^2 + \frac{\mu}{2} \|y\|^2.
+$$
+Le dernier terme ne dépend pas de $x$.
+
+\begin{defn}[Lagrangien augmenté]
+Pour $y \in \RR^m$ et $\mu > 0$, le Lagrangien augmenté est
+$$
+L_A(x, y; \mu) := f(x) + y^Tg(x) + \frac{1}{2\mu} \| g(x) \|^2 = L(x,y) + \frac{1}{2\mu} \| g(x) \|^2.
+$$
+\end{defn}
+
+Deux lectures:
+\begin{itemize}
+\item
+le Lagrangien, auquel s'ajoute une pénalité quadratique;
+\item
+la pénalité quadratique du problème équivalent $\min L(x,y)$ t.q. $g(x) = 0$.
+\end{itemize}
+Pour $y = 0$, nous retrouvons $\Phi_{\mu}$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Dérivées et mise à jour des multiplicateurs}
+
+Le gradient vaut
+$$
+\nabla_x L_A(x, y; \mu) = \nabla f(x) + J(x)^T \left( y + \frac{1}{\mu} g(x) \right).
+$$
+Posons ${\red y^+ := y + \frac{1}{\mu} g(x)}$.
+Alors
+\begin{align*}
+\nabla_x L_A(x, y; \mu) &= \nabla_x L(x, y^+), \\
+\nabla^2_{xx} L_A(x, y; \mu) &= \nabla^2_{xx} L(x, y^+) + \frac{1}{\mu} J(x)^TJ(x).
+\end{align*}
+
+\begin{itemize}
+\item
+Si $x$ minimise $L_A(\cdot, y; \mu)$, alors $(x, y^+)$ satisfait {\blue exactement} la première condition KKT, $\nabla_x L(x, y^+) = 0$. Il ne manque que $g(x) = 0$.
+\item
+La violation vaut $g(x) = \mu(y^+ - y)$: elle est petite dès que les multiplicateurs se stabilisent, même si $\mu$ ne l'est pas.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Méthode des multiplicateurs}
+
+Méthode proposée indépendamment par Hestenes et Powell (1969).
+
+\mbox{}
+
+Étant donné $y^0 \in \RR^m$, $\mu^0 > 0$ et un point de départ $x^0$, soit $k = 0$.
+Jusqu'à ``convergence'', répéter
+\begin{enumerate}
+\item
+En partant de $x^k$, trouver un minimiseur (approximatif) $x^{k+1}$ de $L_A(\cdot, y^k; \mu^k)$.
+\item
+Mettre à jour les multiplicateurs:
+$$
+y^{k+1} := y^k + \frac{1}{\mu^k} g(x^{k+1}).
+$$
+\item
+Choisir $0 < \mu^{k+1} \leq \mu^k$. Poser $k := k+1$.
+\end{enumerate}
+
+\mbox{}
+
+Différence essentielle avec la pénalité quadratique: $\mu^{k+1} = \mu^k$ est permis.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Premier exemple}
+
+Reprenons $\min x$ t.q. $x = 1$, de solution $x^* = 1$, $y^* = -1$.
+
+\mbox{}
+
+{\blue Pénalité quadratique}: le minimiseur de $\Phi_{\mu}$ est $x_{\mu} = 1 - \mu \ne x^*$ pour tout $\mu > 0$.
+
+\mbox{}
+
+{\blue Lagrangien augmenté}: $L_A(x, y; \mu) = x + y(x-1) + \frac{1}{2\mu}(x-1)^2$. En annulant la dérivée,
+$$
+1 + y + \frac{1}{\mu}(x-1) = 0 \quad \Longrightarrow \quad x = 1 - \mu(1+y).
+$$
+
+\begin{itemize}
+\item
+Avec $y = y^* = -1$: $x = 1 = x^*$, {\red pour tout} $\mu > 0$.
+\item
+Avec $y$ quelconque: $y^+ = y + \frac{1}{\mu}(x - 1) = y - (1 + y) = -1 = y^*$. Une seule mise à jour suffit pour obtenir le multiplicateur exact, et le minimiseur suivant est $x^*$.
+\end{itemize}
+
+\mbox{}
+
+Cette convergence en une itération est particulière à cet exemple; nous verrons pourquoi.
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Exactitude
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Exactitude pour $y = y^*$}
+
+\begin{thm}[Exactitude du Lagrangien augmenté]
+Soit $(x^*, y^*)$ satisfaisant les conditions KKT et les conditions suffisantes du second ordre:
+$$
+d^T \nabla^2_{xx} L(x^*, y^*) d > 0 \quad \mbox{pour tout } d \in \ker J(x^*),\ d \ne 0.
+$$
+Il existe $\bar{\mu} > 0$ tel que, pour tout $\mu \in (0, \bar{\mu}]$, $x^*$ est un minimiseur local strict de $L_A(\cdot, y^*; \mu)$.
+\end{thm}
+
+\mbox{}
+
+\begin{itemize}
+\item
+$L_A(\cdot, y^*; \mu)$ est donc à la fois {\red lisse} et {\red exacte}, avec un seuil $\bar{\mu}$ fini.
+\item
+Le Lagrangien seul ne suffit pas: $x^*$ est un point stationnaire de $L(\cdot, y^*)$, mais $\nabla^2_{xx}L(x^*, y^*)$ peut avoir des directions de courbure négative hors de $\ker J(x^*)$. Le terme $\frac{1}{\mu}J^TJ$ les corrige.
+\item
+$y^*$ est inconnu: ce résultat justifie la méthode, mais ne suffit pas à prouver sa convergence.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Un lemme d'algèbre linéaire}
+
+\begin{lem}[Debreu]
+Soient $H \in \RR^{n \times n}$ symétrique et $J \in \RR^{m \times n}$, avec $d^THd > 0$ pour tout $d \in \ker J$, $d \ne 0$.
+Il existe $\bar{\mu} > 0$ tel que $H + \frac{1}{\mu}J^TJ$ est définie positive pour tout $\mu \in (0, \bar{\mu}]$.
+\end{lem}
+
+{\blue Preuve.}
+Comme $\frac{1}{\mu}J^TJ \succeq \frac{1}{\bar{\mu}}J^TJ$ pour $\mu \leq \bar{\mu}$, il suffit de trouver une valeur $\bar{\mu}$ qui convient.
+
+Par contradiction, supposons que pour tout $k \in \NN$, $k \geq 1$, il existe $v_k$, $\|v_k\| = 1$, avec
+$$
+v_k^THv_k + k \|Jv_k\|^2 \leq 0.
+$$
+Quitte à extraire une sous-suite, $v_k \rightarrow v$, $\|v\| = 1$.
+\begin{itemize}
+\item
+$\|Jv_k\|^2 \leq -\frac{1}{k}v_k^THv_k \leq \frac{1}{k}\|H\| \rightarrow 0$, donc $Jv = 0$.
+\item
+$v_k^THv_k \leq 0$ pour tout $k$, donc $v^THv \leq 0$.
+\end{itemize}
+Ainsi $v \in \ker J$, $v \ne 0$ et $v^THv \leq 0$, ce qui contredit l'hypothèse. \qed
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Exactitude pour $y = y^*$: preuve}
+
+Comme $g(x^*) = 0$, la mise à jour laisse $y^*$ inchangé: $y^* + \frac{1}{\mu}g(x^*) = y^*$.
+Dès lors, pour tout $\mu > 0$,
+\begin{align*}
+\nabla_x L_A(x^*, y^*; \mu) &= \nabla_x L(x^*, y^*) = 0, \\
+\nabla^2_{xx} L_A(x^*, y^*; \mu) &= \nabla^2_{xx} L(x^*, y^*) + \frac{1}{\mu} J(x^*)^TJ(x^*).
+\end{align*}
+
+\mbox{}
+
+Les conditions suffisantes du second ordre permettent d'appliquer le lemme avec $H = \nabla^2_{xx} L(x^*, y^*)$ et $J = J(x^*)$: il existe $\bar{\mu} > 0$ tel que la matrice hessienne est définie positive pour tout $\mu \in (0, \bar{\mu}]$.
+
+\mbox{}
+
+Les conditions suffisantes d'optimalité {\blue sans contrainte} sont donc satisfaites en $x^*$, qui est un minimiseur local strict de $L_A(\cdot, y^*; \mu)$. \qed
+
+\mbox{}
+
+Remarque: la LICQ n'est pas utilisée ici; elle le sera pour les multiplicateurs.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Exemple: rôle du seuil $\bar{\mu}$}
+
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+$\min\, -5x_1^2 + x_2^2$ t.q. $x_1 = 1$
+{\small (Nocedal et Wright, (17.5))}.
+
+$x^* = (1, 0)^T$, $y^* = 10x_1^* = 10$.
+$$
+\nabla^2_{xx} L_A = \begin{pmatrix} -10 + \frac{1}{\mu} & 0 \\ 0 & 2 \end{pmatrix}
+$$
+
+\begin{itemize}
+\item
+Définie positive ssi $\mu < \frac{1}{10}$: $x^*$ est alors le minimiseur de $L_A(\cdot, y^*; \mu)$.
+\item
+Si $\mu > \frac{1}{10}$, $x^*$ est un point-selle, et $L_A$ n'est pas bornée inférieurement.
+\item
+Avec $y = 0$ et $\mu = \frac{1}{20}$, le minimiseur est $x_1 = 2$, loin de $x_1^* = 1$.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[xscale=2.1,yscale=0.29,>=Stealth]
+  \draw[->] (-0.1,-13) -- (2.75,-13) node[right,font=\small] {$x_1$};
+  \draw[->] (0,-13.4) -- (0,1.6);
+  \foreach \x in {1,2} \draw (\x,-12.8) -- (\x,-13.2) node[below,font=\scriptsize] {$\x$};
+  \draw[dashed,gray] (1,-13) -- (1,1.2);
+  % f = -5 x^2
+  \draw[gray!70!black,thick,domain=0:1.6,samples=60] plot (\x,{-5*\x*\x});
+  % L_A(y*=10, mu=1/20) = -5 + 5 (x-1)^2
+  \draw[red,very thick,domain=0:2.1,samples=60] plot (\x,{-5+5*(\x-1)*(\x-1)});
+  % L_A(y*=10, mu=1/5) = -5 - 2.5 (x-1)^2
+  \draw[orange!90!black,thick,dashed,domain=0:2.6,samples=60] plot (\x,{-5-2.5*(\x-1)*(\x-1)});
+  % Phi_{1/20} = -5 x^2 + 10 (x-1)^2 = -10 + 5 (x-2)^2
+  \draw[blue,thick,domain=0.55:2.6,samples=60] plot (\x,{-10+5*(\x-2)*(\x-2)});
+  \fill[red] (1,-5) circle [x radius=0.035,y radius=0.22];
+  \fill[blue] (2,-10) circle [x radius=0.035,y radius=0.22];
+\end{tikzpicture}
+
+{\scriptsize
+\begin{tabular}{@{}r@{\ }l@{}}
+{\color{gray!70!black}\rule[0.5ex]{1.2em}{1pt}} & $f(x_1,0)$ \\
+{\red\rule[0.5ex]{1.2em}{1.5pt}} & $L_A$, $y = y^*$, $\mu = \frac{1}{20}$ \\
+{\color{orange!90!black}\rule[0.5ex]{0.4em}{1pt}\,\rule[0.5ex]{0.4em}{1pt}} & $L_A$, $y = y^*$, $\mu = \frac{1}{5}$ \\
+{\blue\rule[0.5ex]{1.2em}{1pt}} & $\Phi_{\mu}$, $\mu = \frac{1}{20}$
+\end{tabular}}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Convergence locale
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Convergence locale: énoncé}
+
+\begin{thm}[Convergence locale de la méthode des multiplicateurs]
+Soit $(x^*, y^*)$ satisfaisant les conditions KKT, la LICQ et les conditions suffisantes du second ordre, et soit $\bar{\mu}$ tel que $\nabla^2_{xx} L_A(x^*, y^*; \bar{\mu})$ est définie positive.
+Il existe $\delta > 0$ et $M > 0$ tels que, pour tous $\mu \in (0, \bar{\mu}]$ et $y$ avec $\mu\|y - y^*\| \leq \delta$:
+\begin{enumerate}
+\item
+$L_A(\cdot, y; \mu)$ possède un minimiseur local strict $x(y, \mu)$, avec
+$$
+\| x(y, \mu) - x^* \| \leq M \mu \|y - y^*\|;
+$$
+\item
+le multiplicateur $y^+ = y + \frac{1}{\mu}g(x(y, \mu))$ vérifie
+$$
+\| y^+ - y^* \| \leq M \mu \|y - y^*\|.
+$$
+\end{enumerate}
+\end{thm}
+
+De plus, $x(y,\mu)$ est le seul point stationnaire de $L_A(\cdot, y; \mu)$ tel que $x$ soit proche de $x^*$ et $y^+$ proche de $y^*$.
+Voir aussi Nocedal et Wright, théorème 17.6, d'après Bertsekas.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence locale: conséquences}
+
+L'erreur est contrôlée par le {\red produit} $\mu \|y - y^*\|$. Il y a donc deux façons de la réduire: diminuer $\mu$, ou améliorer $y$.
+
+\mbox{}
+
+\begin{itemize}
+\item
+{\blue $\mu$ fixé, avec $M\mu < 1$}: $y^k \rightarrow y^*$ et $x^k \rightarrow x^*$, à un taux {\red linéaire} de rapport au plus $M\mu$.
+\item
+{\blue $\mu^k \rightarrow 0$}: la convergence devient {\red superlinéaire}, puisque
+$$
+\frac{\|y^{k+1} - y^*\|}{\|y^k - y^*\|} \leq M\mu^k \rightarrow 0.
+$$
+\item
+{\blue $y = 0$}: nous retrouvons la pénalité quadratique, $\|x_{\mu} - x^*\| \leq M\mu \|y^*\| = O(\mu)$.
+\end{itemize}
+
+\mbox{}
+
+En pratique, $\mu$ est réduit quelques fois, jusqu'à ce que la convergence linéaire soit rapide, puis reste constant. Le conditionnement de $\nabla^2_{xx}L_A$, en $O(1/\mu)$, reste alors borné.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence locale: preuve (système perturbé)}
+
+Posons $t := \mu(y - y^*)$ et cherchons $x$ et $z$ (qui jouera le rôle de $y^+$) tels que
+$$
+F(x, z; t, \mu) := \begin{pmatrix} \nabla f(x) + J(x)^Tz \\ g(x) + t - \mu(z - y^*) \end{pmatrix} = 0.
+$$
+Pour $\mu > 0$, la seconde équation équivaut à $z = y + \frac{1}{\mu}g(x) = y^+$, et la première à $\nabla_x L_A(x, y; \mu) = 0$.
+De plus, $F(x^*, y^*; 0, \mu) = 0$ pour tout $\mu \geq 0$.
+
+\mbox{}
+
+La matrice jacobienne de $F$ par rapport à $(x, z)$ en $(x^*, y^*; 0, \mu)$ est
+$$
+K_{\mu} = \begin{pmatrix} H & J^T \\ J & -\mu I \end{pmatrix},
+\qquad H = \nabla^2_{xx}L(x^*, y^*),\quad J = J(x^*).
+$$
+
+C'est la matrice du système de Newton déjà rencontrée pour la pénalité quadratique et l'approche primale-duale.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence locale: preuve ($K_{\mu}$ est inversible)}
+
+Montrons que $K_{\mu}$ est inversible pour tout $\mu \in [0, \bar{\mu}]$, {\red y compris} $\mu = 0$.
+Soit $(s, w)$ tel que
+$$
+Hs + J^Tw = 0, \qquad Js = \mu w.
+$$
+
+\begin{itemize}
+\item
+{\blue Cas $\mu > 0$.}
+$w = \frac{1}{\mu}Js$, et donc $\left(H + \frac{1}{\mu}J^TJ\right)s = 0$.
+Cette matrice est définie positive car $\mu \leq \bar{\mu}$: $s = 0$, puis $w = 0$.
+
+\mbox{}
+
+\item
+{\blue Cas $\mu = 0$.}
+$Js = 0$, et en multipliant la première équation par $s^T$, $s^THs = -(Js)^Tw = 0$.
+Les conditions suffisantes du second ordre donnent $s = 0$.
+Il reste $J^Tw = 0$, et la LICQ (les lignes de $J$ sont linéairement indépendantes) donne $w = 0$.
+\end{itemize}
+
+\mbox{}
+
+Comme $\mu \mapsto K_{\mu}^{-1}$ est continue sur le compact $[0, \bar{\mu}]$, $\|K_{\mu}^{-1}\|$ y est bornée {\red uniformément}. C'est ce qui rend les constantes $\delta$ et $M$ indépendantes de $\mu$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence locale: preuve (fonctions implicites)}
+
+Par le théorème des fonctions implicites, appliqué au voisinage du compact $\{(x^*, y^*; 0, \mu)\,|\, \mu \in [0, \bar{\mu}]\}$, il existe $\delta > 0$ et des fonctions $C^1$ uniques $x(t, \mu)$, $z(t, \mu)$, définies pour $\|t\| \leq \delta$ et $\mu \in [0, \bar{\mu}]$, avec
+$$
+F(x(t, \mu), z(t, \mu); t, \mu) = 0, \qquad x(0, \mu) = x^*,\ z(0, \mu) = y^*.
+$$
+Leurs dérivées par rapport à $t$ sont bornées, disons par $M$. En intégrant le long du segment $[0, t]$,
+$$
+\left\| \begin{pmatrix} x(t, \mu) - x^* \\ z(t, \mu) - y^* \end{pmatrix} \right\| \leq M \|t\| = M\mu\|y - y^*\|,
+$$
+ce qui donne les deux bornes.
+
+\mbox{}
+
+L'unicité des fonctions implicites donne celle du point stationnaire: si $x$ est stationnaire pour $L_A(\cdot, y; \mu)$, avec $(x, y^+)$ assez proche de $(x^*, y^*)$, alors $x = x(t, \mu)$ et $y^+ = z(t, \mu)$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence locale: preuve ($x(y, \mu)$ est un minimiseur)}
+
+Notons $x := x(t, \mu)$ et $z := z(t, \mu) = y^+$. Nous savons que $\nabla_x L_A(x, y; \mu) = 0$.
+
+\mbox{}
+
+Comme $\mu \leq \bar{\mu}$,
+$$
+\nabla^2_{xx}L_A(x, y; \mu) = \nabla^2_{xx}L(x, z) + \frac{1}{\mu}J(x)^TJ(x) \succeq \nabla^2_{xx}L(x, z) + \frac{1}{\bar{\mu}}J(x)^TJ(x).
+$$
+La matrice de droite ne dépend plus de $\mu$ que par $(x, z)$. Elle est définie positive en $(x^*, y^*)$ par définition de $\bar{\mu}$, donc aussi en tout $(x, z)$ assez proche, par continuité.
+
+\mbox{}
+
+Or $\|(x, z) - (x^*, y^*)\| \leq M\|t\| \leq M\delta$. Quitte à réduire $\delta$, $\nabla^2_{xx}L_A(x, y; \mu)$ est donc définie positive, et $x$ est un minimiseur local strict de $L_A(\cdot, y; \mu)$. \qed
+
+\mbox{}
+
+{\blue Remarque:} la matrice hessienne étant définie positive en $x$, la méthode de Newton appliquée au sous-problème converge localement, à un taux superlinéaire (quadratique si les dérivées secondes de $f$ et $g$ sont lipschitziennes).
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Exemple: taux linéaire}
+
+Reprenons $\min\, -5x_1^2 + x_2^2$ t.q. $x_1 = 1$, avec $y^* = 10$ et $\mu < \frac{1}{10}$.
+Le minimiseur de $L_A(\cdot, y; \mu)$ vérifie $x_2 = 0$ et
+$$
+-10x_1 + y + \frac{1}{\mu}(x_1 - 1) = 0
+\quad \Longrightarrow \quad x_1 - 1 = \frac{\mu(10 - y)}{1 - 10\mu},
+$$
+$$
+y^+ - y^* = y - 10 + \frac{10 - y}{1 - 10\mu} = {\red -\frac{10\mu}{1 - 10\mu}}\,(y - y^*).
+$$
+
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{center}\small
+\begin{tabular}{c|c|c}
+$k$ & $y^k$, $\mu = \frac{1}{40}$ & $y^k$, $\mu = \frac{1}{110}$ \\\hline
+0 & 0 & 0 \\
+1 & 13.3333 & 11.0000 \\
+2 & 8.8889 & 9.9000 \\
+3 & 10.3704 & 10.0100 \\
+4 & 9.8765 & 9.9990 \\\hline
+rapport & $-\frac{1}{3}$ & $-\frac{1}{10}$
+\end{tabular}
+\end{center}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{itemize}
+\item
+Le rapport est bien en $O(\mu)$.
+\item
+{\red Attention}: pour $\frac{1}{20} \leq \mu < \frac{1}{10}$, $L_A$ est strictement convexe et chaque sous-problème est bien posé, mais le rapport est de module $\geq 1$: les multiplicateurs {\red ne convergent pas}.
+\end{itemize}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Interprétation
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Interprétation: fonction de perturbation}
+
+Pour $u \in \RR^m$ proche de 0, soit
+$$
+p(u) := \min \{ f(x) \,|\, g(x) = u \}
+$$
+(minimum local, près de $x^*$). Sous les hypothèses du théorème, $p$ est $C^2$ près de 0 et $\nabla p(0) = -y^*$.
+
+En minimisant d'abord sur les $x$ tels que $g(x) = u$, puis sur $u$,
+$$
+\min_x L_A(x, y; \mu) = \min_u \left\{ p(u) + y^Tu + \frac{1}{2\mu}\|u\|^2 \right\}.
+$$
+
+\begin{itemize}
+\item
+La pénalité ajoute $\frac{1}{2\mu}\|u\|^2$ à $p$: elle la rend convexe près de 0 si $\mu$ est assez petit.
+\item
+À l'optimum, $\nabla p(u) + y + \frac{1}{\mu}u = 0$ avec $u = g(x)$, d'où
+$$
+y^+ = y + \frac{1}{\mu}u = -\nabla p(u):
+$$
+la mise à jour lit la pente de $p$ en $u$, plutôt qu'en 0.
+\end{itemize}
+
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Interprétation: taux de convergence}
+
+Soit $P := \nabla^2 p(0)$. Comme $u = \mu(y^+ - y)$, au premier ordre,
+$$
+y^+ - y^* = -\nabla p(u) + \nabla p(0) \approx -Pu = -\mu P (y^+ - y),
+$$
+ce qui donne
+$$
+(I + \mu P)(y^+ - y^*) \approx \mu P (y - y^*).
+$$
+Dans la direction propre de valeur propre $\rho_i$, l'erreur est multipliée par
+${\red \dfrac{\mu\rho_i}{1 + \mu\rho_i}}$.
+
+\begin{itemize}
+\item
+$\rho_i \geq 0$ pour tout $i$ ({\blue par exemple, problème convexe}): facteur dans $[0, 1)$, et convergence locale {\red pour tout} $\mu > 0$.
+\item
+Il existe $\rho_i < 0$: il faut $\mu < \frac{1}{2|\rho_{\min}|}$, la moitié du seuil de convexité $\frac{1}{|\rho_{\min}|}$.
+\item
+$p$ affine ($P = 0$): convergence en une mise à jour, comme pour $\min x$ t.q. $x = 1$.
+\end{itemize}
+
+Exemple précédent: $p(u) = -5(1+u)^2$, $P = -10$, d'où les seuils $\frac{1}{20}$ et $\frac{1}{10}$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Interprétation: montée de gradient sur le dual}
+
+Soit la fonction duale (locale) associée au Lagrangien augmenté
+$$
+\theta_{\mu}(y) := L_A(x(y, \mu), y; \mu).
+$$
+Comme $\nabla_x L_A(x(y,\mu), y; \mu) = 0$, la dérivation en chaîne donne
+$$
+\nabla \theta_{\mu}(y) = \nabla_y L_A(x(y, \mu), y; \mu) = g(x(y, \mu)).
+$$
+
+\mbox{}
+
+La mise à jour des multiplicateurs est donc un pas de {\red plus forte pente} pour maximiser $\theta_{\mu}$, de longueur $\frac{1}{\mu}$:
+$$
+y^+ = y + \frac{1}{\mu} \nabla \theta_{\mu}(y).
+$$
+
+\begin{itemize}
+\item
+Le taux linéaire est celui attendu d'une méthode de gradient. On peut l'accélérer par une itération de type Newton ou quasi-Newton sur $\theta_{\mu}$.
+\item
+Dans le cas convexe, $y^+$ maximise $\theta(z) - \frac{\mu}{2}\|z - y\|^2$, où $\theta$ est la fonction duale ordinaire: c'est l'{\blue algorithme du point proximal} appliqué au dual (Rockafellar).
+\end{itemize}
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Comparaison numérique
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Comparaison numérique}
+
+$$
+\min\, x_1 + x_2 \quad \mbox{t.q. } x_1^2 + x_2^2 - 2 = 0, \qquad x^* = (-1, -1)^T,\ y^* = \tfrac{1}{2}.
+$$
+
+\begin{columns}[T]
+\begin{column}{0.49\textwidth}
+\centering
+{\blue Pénalité quadratique}
+
+\smallskip
+\small
+\begin{tabular}{c|c|c|c}
+$\mu$ & $\|x_{\mu} - x^*\|$ & $g(x_{\mu})$ & $\kappa(\nabla^2\Phi_{\mu})$ \\\hline
+$1$ & $1.5 \cdot 10^{-1}$ & $4.5 \cdot 10^{-1}$ & $12$ \\
+$10^{-1}$ & $1.7 \cdot 10^{-2}$ & $4.9 \cdot 10^{-2}$ & $84$ \\
+$10^{-2}$ & $1.8 \cdot 10^{-3}$ & $5.0 \cdot 10^{-3}$ & $8.0 \cdot 10^{2}$ \\
+$10^{-3}$ & $1.8 \cdot 10^{-4}$ & $5.0 \cdot 10^{-4}$ & $8.0 \cdot 10^{3}$ \\
+$10^{-4}$ & $1.8 \cdot 10^{-5}$ & $5.0 \cdot 10^{-5}$ & $8.0 \cdot 10^{4}$ \\
+$10^{-5}$ & $1.8 \cdot 10^{-6}$ & $5.0 \cdot 10^{-6}$ & $8.0 \cdot 10^{5}$ \\
+\end{tabular}
+\end{column}
+\begin{column}{0.49\textwidth}
+\centering
+{\red Lagrangien augmenté, $\mu = 1$ fixé}, $y^0 = 0$
+
+\smallskip
+\small
+\begin{tabular}{c|c|c|c}
+$k$ & $\|x^k - x^*\|$ & $|y^k - y^*|$ & $\kappa(\nabla^2 L_A)$ \\\hline
+1 & $1.5 \cdot 10^{-1}$ & $4.8 \cdot 10^{-2}$ & $12$ \\
+2 & $1.5 \cdot 10^{-2}$ & $5.3 \cdot 10^{-3}$ & $9.3$ \\
+3 & $1.7 \cdot 10^{-3}$ & $5.9 \cdot 10^{-4}$ & $9.0$ \\
+4 & $1.8 \cdot 10^{-4}$ & $6.5 \cdot 10^{-5}$ & $9.0$ \\
+5 & $2.1 \cdot 10^{-5}$ & $7.3 \cdot 10^{-6}$ & $9.0$ \\
+6 & $2.3 \cdot 10^{-6}$ & $8.1 \cdot 10^{-7}$ & $9.0$ \\
+\end{tabular}
+\end{column}
+\end{columns}
+
+\bigskip
+
+\begin{itemize}
+\item
+Même précision après 6 sous-problèmes, avec $\kappa = 9$ au lieu de $8 \cdot 10^5$.
+\item
+Taux prévu: ici $p(u) = -2\sqrt{1 + u/2}$, $p''(0) = \frac{1}{8}$, d'où un rapport $\frac{\mu/8}{1 + \mu/8} = \frac{1}{9}$ pour $\mu = 1$, observé dans le tableau.
+\item
+Problème tiré de Nocedal et Wright, exemples 17.1 et 17.4.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparaison numérique: courbes de niveau}
+
+\tikzset{lvl/.style={blue!60!black,semithick}}
+\newcommand{\cadre}{%
+  \draw[gray!60] (-1.75,-1.75) rectangle (0.45,0.45);
+  \begin{scope}
+    \clip (-1.75,-1.75) rectangle (0.45,0.45);
+    \draw[green!50!black,thick,dashed] (0,0) circle (1.4142);
+  \end{scope}
+}
+\begin{columns}[T]
+\begin{column}{0.32\textwidth}
+\centering
+{\small $\Phi_{\mu}$, $\mu = 1$}
+
+\begin{tikzpicture}[scale=1.7]
+  \cadre % niveaux : minimum + 0.03, 0.12 et 0.3
+  \begin{scope}
+  \clip (-1.75,-1.75) rectangle (0.45,0.45);
+  \draw[lvl] plot[smooth cycle] coordinates {(-1.053,-1.053) (-1.023,-1.084) (-0.995,-1.114) (-0.969,-1.144) (-0.947,-1.172) (-0.928,-1.199) (-0.915,-1.222) (-0.907,-1.243) (-0.905,-1.260) (-0.910,-1.272) (-0.920,-1.281) (-0.937,-1.284) (-0.960,-1.282) (-0.988,-1.274) (-1.019,-1.261) (-1.053,-1.243) (-1.089,-1.219) (-1.125,-1.191) (-1.159,-1.159) (-1.191,-1.125) (-1.219,-1.089) (-1.243,-1.053) (-1.261,-1.019) (-1.274,-0.988) (-1.282,-0.960) (-1.284,-0.937) (-1.281,-0.920) (-1.272,-0.910) (-1.260,-0.905) (-1.243,-0.907) (-1.222,-0.915) (-1.199,-0.928) (-1.172,-0.947) (-1.144,-0.969) (-1.114,-0.995) (-1.084,-1.023)};
+  \draw[lvl] plot[smooth cycle] coordinates {(-0.996,-0.996) (-0.939,-1.054) (-0.883,-1.110) (-0.830,-1.163) (-0.782,-1.214) (-0.741,-1.261) (-0.709,-1.304) (-0.688,-1.342) (-0.679,-1.374) (-0.684,-1.401) (-0.703,-1.421) (-0.736,-1.432) (-0.783,-1.435) (-0.841,-1.426) (-0.909,-1.406) (-0.983,-1.374) (-1.060,-1.330) (-1.136,-1.274) (-1.209,-1.209) (-1.274,-1.136) (-1.330,-1.060) (-1.374,-0.983) (-1.406,-0.909) (-1.426,-0.841) (-1.435,-0.783) (-1.432,-0.736) (-1.421,-0.703) (-1.401,-0.684) (-1.374,-0.679) (-1.342,-0.688) (-1.304,-0.709) (-1.261,-0.741) (-1.214,-0.782) (-1.163,-0.830) (-1.110,-0.883) (-1.054,-0.939)};
+  \draw[lvl] plot[smooth cycle] coordinates {(-0.926,-0.926) (-0.840,-1.010) (-0.753,-1.089) (-0.668,-1.164) (-0.589,-1.232) (-0.518,-1.296) (-0.460,-1.354) (-0.417,-1.407) (-0.395,-1.455) (-0.394,-1.498) (-0.418,-1.535) (-0.467,-1.562) (-0.541,-1.578) (-0.638,-1.579) (-0.752,-1.560) (-0.879,-1.520) (-1.012,-1.457) (-1.143,-1.370) (-1.264,-1.264) (-1.370,-1.143) (-1.457,-1.012) (-1.520,-0.879) (-1.560,-0.752) (-1.579,-0.638) (-1.578,-0.541) (-1.562,-0.467) (-1.535,-0.418) (-1.498,-0.394) (-1.455,-0.395) (-1.407,-0.417) (-1.354,-0.460) (-1.296,-0.518) (-1.232,-0.589) (-1.164,-0.668) (-1.089,-0.753) (-1.010,-0.840)};
+  \end{scope}
+  \fill[red] (-1,-1) circle (0.035);
+  \draw[blue!60!black,thick] (-1.107,-1.107) ++(-0.035,-0.035) -- ++(0.07,0.07) ++(0,-0.07) -- ++(-0.07,0.07);
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.32\textwidth}
+\centering
+{\small $\Phi_{\mu}$, $\mu = 0.02$}
+
+\begin{tikzpicture}[scale=1.7]
+  \cadre % niveaux : minimum + 0.03, 0.12 et 0.3
+  \begin{scope}
+  \clip (-1.75,-1.75) rectangle (0.45,0.45);
+  \draw[lvl] plot[smooth cycle] coordinates {(-0.994,-0.994) (-0.964,-1.023) (-0.934,-1.051) (-0.905,-1.077) (-0.879,-1.100) (-0.856,-1.120) (-0.838,-1.136) (-0.824,-1.148) (-0.817,-1.156) (-0.815,-1.160) (-0.819,-1.160) (-0.829,-1.155) (-0.845,-1.146) (-0.866,-1.132) (-0.891,-1.115) (-0.919,-1.093) (-0.949,-1.069) (-0.980,-1.041) (-1.011,-1.011) (-1.041,-0.980) (-1.069,-0.949) (-1.093,-0.919) (-1.115,-0.891) (-1.132,-0.866) (-1.146,-0.845) (-1.155,-0.829) (-1.160,-0.819) (-1.160,-0.815) (-1.156,-0.817) (-1.148,-0.824) (-1.136,-0.838) (-1.120,-0.856) (-1.100,-0.879) (-1.077,-0.905) (-1.051,-0.934) (-1.023,-0.964)};
+  \draw[lvl] plot[smooth cycle] coordinates {(-0.985,-0.985) (-0.924,-1.043) (-0.863,-1.096) (-0.802,-1.143) (-0.746,-1.183) (-0.696,-1.217) (-0.655,-1.244) (-0.624,-1.263) (-0.606,-1.277) (-0.601,-1.284) (-0.609,-1.285) (-0.632,-1.278) (-0.666,-1.265) (-0.712,-1.244) (-0.766,-1.215) (-0.827,-1.177) (-0.891,-1.132) (-0.956,-1.079) (-1.020,-1.020) (-1.079,-0.956) (-1.132,-0.891) (-1.177,-0.827) (-1.215,-0.766) (-1.244,-0.712) (-1.265,-0.666) (-1.278,-0.632) (-1.285,-0.609) (-1.284,-0.601) (-1.277,-0.606) (-1.263,-0.624) (-1.244,-0.655) (-1.217,-0.696) (-1.183,-0.746) (-1.143,-0.802) (-1.096,-0.863) (-1.043,-0.924)};
+  \draw[lvl] plot[smooth cycle] coordinates {(-0.975,-0.975) (-0.878,-1.063) (-0.777,-1.141) (-0.677,-1.207) (-0.581,-1.260) (-0.495,-1.302) (-0.422,-1.333) (-0.368,-1.355) (-0.335,-1.370) (-0.325,-1.379) (-0.338,-1.383) (-0.375,-1.380) (-0.434,-1.369) (-0.512,-1.348) (-0.606,-1.314) (-0.709,-1.265) (-0.818,-1.201) (-0.927,-1.122) (-1.029,-1.029) (-1.122,-0.927) (-1.201,-0.818) (-1.265,-0.709) (-1.314,-0.606) (-1.348,-0.512) (-1.369,-0.434) (-1.380,-0.375) (-1.383,-0.338) (-1.379,-0.325) (-1.370,-0.335) (-1.355,-0.368) (-1.333,-0.422) (-1.302,-0.495) (-1.260,-0.581) (-1.207,-0.677) (-1.141,-0.777) (-1.063,-0.878)};
+  \end{scope}
+  \fill[red] (-1,-1) circle (0.035);
+  \draw[blue!60!black,thick] (-1.002,-1.002) ++(-0.035,-0.035) -- ++(0.07,0.07) ++(0,-0.07) -- ++(-0.07,0.07);
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.32\textwidth}
+\centering
+{\small $L_A(\cdot, y^1; \mu)$, $\mu = 1$, $y^1 \approx 0.45$}
+
+\begin{tikzpicture}[scale=1.7]
+  \cadre % niveaux : minimum + 0.03, 0.12 et 0.3
+  \begin{scope}
+  \clip (-1.75,-1.75) rectangle (0.45,0.45);
+  \draw[lvl] plot[smooth cycle] coordinates {(-0.952,-0.952) (-0.924,-0.981) (-0.897,-1.010) (-0.873,-1.039) (-0.852,-1.066) (-0.836,-1.092) (-0.823,-1.116) (-0.817,-1.137) (-0.816,-1.154) (-0.821,-1.168) (-0.832,-1.177) (-0.849,-1.181) (-0.872,-1.181) (-0.899,-1.175) (-0.930,-1.163) (-0.964,-1.146) (-0.999,-1.124) (-1.033,-1.097) (-1.067,-1.067) (-1.097,-1.033) (-1.124,-0.999) (-1.146,-0.964) (-1.163,-0.930) (-1.175,-0.899) (-1.181,-0.872) (-1.181,-0.849) (-1.177,-0.832) (-1.168,-0.821) (-1.154,-0.816) (-1.137,-0.817) (-1.116,-0.823) (-1.092,-0.836) (-1.066,-0.852) (-1.039,-0.873) (-1.010,-0.897) (-0.981,-0.924)};
+  \draw[lvl] plot[smooth cycle] coordinates {(-0.890,-0.890) (-0.836,-0.944) (-0.784,-0.997) (-0.735,-1.048) (-0.691,-1.097) (-0.653,-1.143) (-0.624,-1.186) (-0.605,-1.224) (-0.598,-1.258) (-0.603,-1.287) (-0.623,-1.309) (-0.656,-1.323) (-0.702,-1.328) (-0.759,-1.323) (-0.826,-1.306) (-0.899,-1.277) (-0.975,-1.236) (-1.049,-1.183) (-1.120,-1.120) (-1.183,-1.049) (-1.236,-0.975) (-1.277,-0.899) (-1.306,-0.826) (-1.323,-0.759) (-1.328,-0.702) (-1.323,-0.656) (-1.309,-0.623) (-1.287,-0.603) (-1.258,-0.598) (-1.224,-0.605) (-1.186,-0.624) (-1.143,-0.653) (-1.097,-0.691) (-1.048,-0.735) (-0.997,-0.784) (-0.944,-0.836)};
+  \draw[lvl] plot[smooth cycle] coordinates {(-0.813,-0.813) (-0.733,-0.890) (-0.653,-0.964) (-0.575,-1.035) (-0.502,-1.101) (-0.437,-1.162) (-0.383,-1.220) (-0.344,-1.274) (-0.323,-1.325) (-0.323,-1.371) (-0.347,-1.411) (-0.395,-1.444) (-0.467,-1.465) (-0.562,-1.471) (-0.675,-1.458) (-0.800,-1.423) (-0.931,-1.364) (-1.060,-1.282) (-1.179,-1.179) (-1.282,-1.060) (-1.364,-0.931) (-1.423,-0.800) (-1.458,-0.675) (-1.471,-0.562) (-1.465,-0.467) (-1.444,-0.395) (-1.411,-0.347) (-1.371,-0.323) (-1.325,-0.323) (-1.274,-0.344) (-1.220,-0.383) (-1.162,-0.437) (-1.101,-0.502) (-1.035,-0.575) (-0.964,-0.653) (-0.890,-0.733)};
+  \end{scope}
+  \fill[red] (-1,-1) circle (0.035);
+  \draw[blue!60!black,thick] (-1.011,-1.011) ++(-0.035,-0.035) -- ++(0.07,0.07) ++(0,-0.07) -- ++(-0.07,0.07);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+
+\smallskip
+{\small
+{\red $\bullet$} solution $x^*$; {\color{blue!60!black}$\times$} minimiseur; {\color{green!50!black}tirets}: contrainte $x_1^2 + x_2^2 = 2$.
+
+\begin{itemize}
+\item
+À gauche: bon conditionnement, mais le minimiseur est loin de $x^*$.
+\item
+Au centre: minimiseur proche de $x^*$, mais vallée étroite (mauvais conditionnement).
+\item
+À droite: minimiseur proche de $x^*$, et la vallée reste large.
+\end{itemize}}
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Convergence globale et algorithme pratique
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Convergence globale}
+
+Les sous-problèmes ne sont résolus qu'approximativement, et $y^0$ peut être loin de $y^*$.
+
+\begin{thm}[Convergence globale]
+Soient $f, g \in C^1$ et des suites $(x^k)$, $(y^k)$ et $(\mu^k)$, $\mu^k > 0$, telles que
+$$
+\| \nabla_x L_A(x^{k+1}, y^k; \mu^k) \| \leq \omega^k, \qquad \omega^k \rightarrow 0.
+$$
+Supposons que $x^k \rightarrow x^*$, où la LICQ est satisfaite, et que l'une des conditions suivantes tient:
+\begin{enumerate}[(i)]
+\item
+$\mu^k \rightarrow 0$ et $(y^k)$ est bornée;
+\item
+$g(x^k) \rightarrow 0$.
+\end{enumerate}
+Alors $x^*$ est un point KKT, et $\hat{y}^{k+1} := y^k + \frac{1}{\mu^k}g(x^{k+1})$ converge vers son multiplicateur $y^*$.
+\end{thm}
+
+Avec $y^k = 0$ pour tout $k$, c'est le théorème vu pour la pénalité quadratique.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence globale: preuve}
+
+Posons $r^k := \nabla_x L_A(x^{k+1}, y^k; \mu^k) = \nabla f(x^{k+1}) + J(x^{k+1})^T\hat{y}^{k+1}$, avec $r^k \rightarrow 0$.
+
+\mbox{}
+
+{\blue Convergence des multiplicateurs.}
+Par la LICQ, $J(x^*)J(x^*)^T$ est inversible, donc $J(x)J(x)^T$ aussi pour $x$ proche de $x^*$. En multipliant par $J(x^{k+1})$, pour $k$ assez grand,
+$$
+\hat{y}^{k+1} = \left( J(x^{k+1})J(x^{k+1})^T \right)^{-1} J(x^{k+1}) \left( r^k - \nabla f(x^{k+1}) \right).
+$$
+Le membre de droite converge; soit $y^*$ sa limite. En passant à la limite dans la définition de $r^k$,
+$$
+\nabla f(x^*) + J(x^*)^Ty^* = 0.
+$$
+
+{\blue Faisabilité.}
+Dans le cas (ii), $g(x^*) = 0$ par continuité.
+Dans le cas (i),
+$$
+g(x^{k+1}) = \mu^k \left( \hat{y}^{k+1} - y^k \right) \rightarrow 0,
+$$
+car $\hat{y}^{k+1}$ et $y^k$ sont bornées et $\mu^k \rightarrow 0$. Donc $g(x^*) = 0$. \qed
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence globale: portée du résultat}
+
+{\blue Comment assurer (i) ou (ii)?}
+\begin{itemize}
+\item
+Réduire $\mu$ chaque fois que $\|g(x^k)\|$ ne décroît pas assez. Ou bien $\mu^k$ finit par rester constant, et $g(x^k) \rightarrow 0$; ou bien $\mu^k \rightarrow 0$.
+\item
+Garder $(y^k)$ bornée, par exemple en projetant $\hat{y}^{k+1}$ sur une boîte fixe.
+\end{itemize}
+
+\mbox{}
+
+{\blue Et sans la LICQ en $x^*$?}
+La suite peut converger vers un point {\red non réalisable}. Dans le cas (i), en multipliant $r^k$ par $\mu^k$ et en passant à la limite,
+$$
+J(x^*)^Tg(x^*) = 0:
+$$
+$x^*$ est un point stationnaire de $\frac{1}{2}\|g(x)\|^2$, la violation des contraintes.
+C'est inévitable, par exemple si le problème n'a pas de solution réalisable.
+
+\mbox{}
+
+Enfin, le théorème suppose que $(x^k)$ converge, et ne garantit qu'un point KKT, pas un minimiseur.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Algorithme pratique}
+
+Choisir $x^0$, $y^0$, $\mu^0 < 1$ (par exemple $0.1$) et des tolérances finales $\omega_*$, $\eta_*$. Poser $\omega^0 = \mu^0$, $\eta^0 = (\mu^0)^{0.1}$, $k = 0$. Répéter
+\begin{enumerate}
+\item
+En partant de $x^k$, trouver $x^{k+1}$ tel que $\| \nabla_x L_A(x^{k+1}, y^k; \mu^k) \| \leq \omega^k$.
+\item
+Si $\| g(x^{k+1}) \| \leq \eta^k$ ({\blue la faisabilité progresse}):
+\begin{itemize}
+\item
+arrêter si $\| g(x^{k+1}) \| \leq \eta_*$ et $\| \nabla_x L_A(x^{k+1}, y^k; \mu^k) \| \leq \omega_*$;
+\item
+$y^{k+1} := y^k + \frac{1}{\mu^k}g(x^{k+1})$, $\mu^{k+1} := \mu^k$;
+\item
+resserrer les tolérances: $\eta^{k+1} := \eta^k(\mu^{k+1})^{0.9}$, $\omega^{k+1} := \omega^k\mu^{k+1}$.
+\end{itemize}
+\item
+Sinon ({\blue $\mu$ est trop grand}; $y$ est conservé):
+\begin{itemize}
+\item
+$y^{k+1} := y^k$, $\mu^{k+1} := \mu^k / 100$;
+\item
+réinitialiser les tolérances selon $\mu^{k+1}$: $\eta^{k+1} := (\mu^{k+1})^{0.1}$, $\omega^{k+1} := \mu^{k+1}$.
+\end{itemize}
+\item
+$k := k+1$.
+\end{enumerate}
+
+\mbox{}
+
+Les multiplicateurs ne sont mis à jour que si le point est assez réalisable.
+Référence: Nocedal et Wright, algorithme 17.4 (LANCELOT), ici sans bornes. Les constantes $0.1$, $0.9$ et $100$ sont en partie arbitraires.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Résolution des sous-problèmes}
+
+Chaque sous-problème est {\blue sans contrainte} et lisse: les méthodes de recherche linéaire et de région de confiance s'appliquent directement.
+
+\begin{itemize}
+\item
+{\blue Sans matrice.}
+La méthode de Steihaug-Toint ne demande que des produits
+$$
+\nabla^2_{xx} L_A(x, y; \mu)\, v = \nabla^2_{xx} L(x, y^+)\, v + \frac{1}{\mu} J(x)^T \left( J(x)v \right),
+$$
+sans former $J^TJ$, qui peut être dense même si $J$ est creuse.
+\item
+{\blue Si $\mu$ est petit}, le pas de Newton $s$ se calcule comme pour la pénalité quadratique:
+$$
+\begin{pmatrix} \nabla^2_{xx}L(x, y^+) & J(x)^T \\ J(x) & -\mu I \end{pmatrix}
+\begin{pmatrix} s \\ w \end{pmatrix}
+= - \begin{pmatrix} \nabla_x L(x, y) \\ g(x) \end{pmatrix},
+\qquad w = \frac{1}{\mu}\left( J(x)s + g(x) \right).
+$$
+\item
+{\blue L'exactitude est locale.}
+Pour $\min\, -x^4$ t.q. $x = 0$, nous avons $y^* = 0$ et $L_A(x, 0; \mu) = -x^4 + \frac{x^2}{2\mu}$: $x^* = 0$ est un minimiseur local strict pour tout $\mu > 0$, mais $L_A$ n'est jamais bornée inférieurement. D'où l'intérêt de partir de $x^k$.
+\end{itemize}
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Inégalités
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Contraintes d'inégalité: variables d'écart}
+
+Considérons $\min f(x)$ t.q. $g_i(x) = 0$, $i \in \cE$, et $g_i(x) \leq 0$, $i \in \cI$.
+
+\mbox{}
+
+{\blue Première approche.}
+Chaque inégalité devient $g_i(x) + s_i = 0$, avec $s_i \geq 0$. En regroupant $x$ et $s$, le problème prend la forme
+$$
+\min_x\ f(x) \quad \mbox{t.q. } g(x) = 0,\ \ell \leq x \leq u.
+$$
+Seules les égalités entrent dans le Lagrangien augmenté; les bornes restent dans le sous-problème:
+$$
+\min_x\ L_A(x, y; \mu) \quad \mbox{t.q. } \ell \leq x \leq u.
+$$
+
+\begin{itemize}
+\item
+La projection sur les bornes est immédiate: les méthodes de gradient projeté s'appliquent.
+\item
+Le test d'arrêt du sous-problème devient
+$\left\| x - P_{[\ell, u]}\left( x - \nabla_x L_A(x, y; \mu) \right) \right\| \leq \omega^k$.
+\end{itemize}
+
+C'est l'approche du logiciel LANCELOT (Conn, Gould et Toint).
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Contraintes d'inégalité: élimination des écarts}
+
+{\blue Seconde approche.}
+Pour $x$ fixé, la minimisation par rapport à $s_i \geq 0$ est explicite. Il faut minimiser
+$$
+y_i(g_i(x) + s_i) + \frac{1}{2\mu}(g_i(x) + s_i)^2,
+$$
+fonction convexe de $s_i$, de minimiseur sans contrainte $-g_i(x) - \mu y_i$. Donc
+$$
+s_i = \max\{0, -g_i(x) - \mu y_i\}, \qquad g_i(x) + s_i = \max\{g_i(x), -\mu y_i\}.
+$$
+
+En remplaçant, le terme associé à la contrainte $i$ devient, avec $[z]^+ = \max\{z, 0\}$,
+$$
+\psi(g_i(x), y_i; \mu) = \frac{\mu}{2} \left( \left( \left[ y_i + \frac{g_i(x)}{\mu} \right]^+ \right)^2 - y_i^2 \right).
+$$
+
+\mbox{}
+
+{\blue Vérification.}
+Si $g_i(x) \geq -\mu y_i$: $\psi = y_ig_i(x) + \frac{1}{2\mu}g_i(x)^2$, comme pour une égalité.
+
+Sinon: $\psi = -\frac{\mu}{2}y_i^2$, constante. La contrainte n'a plus d'influence sur $x$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Contraintes d'inégalité: Lagrangien augmenté}
+
+$$
+L_A(x, y; \mu) = f(x) + \sum_{i \in \cE} \left( y_ig_i(x) + \frac{g_i(x)^2}{2\mu} \right) + \sum_{i \in \cI} \psi(g_i(x), y_i; \mu)
+$$
+
+\begin{columns}[T]
+\begin{column}{0.60\textwidth}
+Le gradient est $\nabla f(x) + \sum_i y_i^+ \nabla g_i(x)$, avec
+$$
+{\red y_i^+ = \left[ y_i + \frac{g_i(x)}{\mu} \right]^+}, \quad i \in \cI.
+$$
+
+\begin{itemize}
+\item
+$y_i^+ \geq 0$ {\blue automatiquement}.
+\item
+Si $y_i^+ = y_i$, alors $g_i(x) \leq 0$ et $y_ig_i(x) = 0$: les conditions KKT sont satisfaites si $\nabla_xL_A = 0$.
+\end{itemize}
+\end{column}
+\begin{column}{0.38\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.82,>=Stealth]
+  \draw[->] (-2.6,0) -- (1.7,0) node[below,font=\small] {$g_i(x)$};
+  \draw[->] (0,-1.0) -- (0,3.1);
+  % y = 0, mu = 1 : ([t]^+)^2/2
+  \draw[blue,thick] (-2.5,0) -- (0,0);
+  \draw[blue,thick,domain=0:1.6,samples=40] plot (\x,{\x*\x/2});
+  % y = 1, mu = 1 : t + t^2/2 si t >= -1, -1/2 sinon
+  \draw[red,very thick] (-2.5,-0.5) -- (-1,-0.5);
+  \draw[red,very thick,domain=-1:1.55,samples=50] plot (\x,{\x+\x*\x/2});
+  \draw[dashed,gray] (-1,-0.5) -- (-1,0);
+  \fill[red] (-1,-0.5) circle (1.5pt);
+  \fill[blue] (0,0) circle (1.5pt);
+  \node[above,font=\scriptsize] at (-1,0) {$-\mu y_i$};
+  \node[red,left,font=\small] at (-0.1,2.0) {$y_i = 1$};
+  \node[blue,right,font=\small] at (1.0,0.35) {$y_i = 0$};
+\end{tikzpicture}
+
+{\small $\psi(\cdot, y_i; \mu)$ pour $\mu = 1$}
+\end{column}
+\end{columns}
+
+\smallskip
+{\red Attention}: $L_A$ est $C^1$, mais sa dérivée seconde est discontinue là où $y_i + g_i(x)/\mu = 0$. Sous la complémentarité stricte, cela n'arrive pas près de $(x^*, y^*)$: l'analyse locale des égalités s'applique alors aux contraintes actives.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Contraintes d'inégalité: exemple}
+
+\begin{columns}[T]
+\begin{column}{0.36\textwidth}
+\begin{align*}
+\min\ & (x_1-2)^2 + (x_2-1)^2 \\
+\mbox{t.q. } & x_1^2 - x_2 \leq 0, \\
+& x_1 + x_2 - 2 \leq 0.
+\end{align*}
+
+En $x^* = (1, 1)^T$, les deux contraintes sont actives et les conditions KKT
+$$
+\begin{cases}
+-2 + 2y_1 + y_2 = 0 \\
+-y_1 + y_2 = 0
+\end{cases}
+$$
+donnent $y^* = \left( \frac{2}{3}, \frac{2}{3} \right)^T$.
+\end{column}
+\begin{column}{0.62\textwidth}
+\centering
+$\mu = 0.1$ fixé, $y^0 = (0, 0)^T$
+
+\smallskip
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{c|c|c|c}
+$k$ & $x^k$ & $y^k$ & $\|y^k - y^*\|$ \\\hline
+1 & $(1.04053,\ 1.01917)$ & $(0.63526,\ 0.59693)$ & $7.7 \cdot 10^{-2}$ \\
+2 & $(1.00307,\ 1.00314)$ & $(0.66535,\ 0.65907)$ & $7.7 \cdot 10^{-3}$ \\
+3 & $(1.00027,\ 1.00041)$ & $(0.66664,\ 0.66583)$ & $8.4 \cdot 10^{-4}$ \\
+4 & $(1.00003,\ 1.00005)$ & $(0.66667,\ 0.66657)$ & $9.4 \cdot 10^{-5}$ \\
+5 & $(1.00000,\ 1.00001)$ & $(0.66667,\ 0.66666)$ & $1.1 \cdot 10^{-5}$ \\
+\end{tabular}
+
+\bigskip
+\raggedright
+\begin{itemize}
+\item
+Taux linéaire, de rapport $\approx 0.11$ pour $\mu = 0.1$.
+\item
+Pour $\mu = 1$, le rapport observé est $\approx 0.56$: la méthode converge encore, mais plus lentement.
+\item
+Les itérés $x^k$ ne sont en général pas réalisables, contrairement à ceux des points intérieurs.
+\end{itemize}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Synthèse
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Synthèse}
+
+\begin{center}
+\small
+\begin{tabular}{l|c|c|c}
+& Pénalité quadratique & Pénalité $\ell_1$ & Lagrangien augmenté \\\hline
+Lisse (égalités) & oui & {\red non} & oui \\
+Exacte & {\red non} & oui, si $\mu < \frac{1}{\|y^*\|_{\infty}}$ & oui, si $y = y^*$ et $\mu \leq \bar{\mu}$ \\
+$\mu \rightarrow 0$ nécessaire & {\red oui} & non & non \\
+Conditionnement & {\red $O(1/\mu) \rightarrow \infty$} & --- & borné si $\mu$ reste fixe \\
+Multiplicateurs & sous-produit & seuil sur $\mu$ & {\blue estimés et mis à jour}
+\end{tabular}
+\end{center}
+
+\mbox{}
+
+\begin{itemize}
+\item
+La méthode n'exige pas de point de départ réalisable, et tire parti d'une bonne estimation initiale $(x^0, y^0)$, par exemple pour une suite de problèmes voisins.
+\item
+Elle se prête aux grandes dimensions, car les sous-problèmes peuvent être résolus sans factorisation.
+\item
+Le taux est seulement linéaire à $\mu$ fixé: pour une haute précision, les méthodes de points intérieurs et de programmation quadratique séquentielle demandent souvent moins d'itérations.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Logiciels}
+
+Quelques logiciels fondés sur le Lagrangien augmenté:
+
+\mbox{}
+
+\begin{itemize}
+\item
+LANCELOT (Conn, Gould et Toint): variables d'écart et bornes dans le sous-problème.
+\item
+ALGENCAN (Andreani, Birgin, Martínez et Schuverdt): multiplicateurs projetés sur une boîte.
+\item
+Percival.jl (JuliaSmoothOptimizers): en Julia, sans matrice, objectif quelconque.
+\item
+Traulls.jl (Borie, Bastin et Dellacherie): en Julia, spécialisé pour les {\blue moindres carrés non linéaires} avec contraintes. Les contraintes linéaires restent dans le sous-problème.
+
+{\small \url{https://github.com/UncertainLab/Traulls.jl}}
+\end{itemize}
+
+\mbox{}
+
+Percival.jl et Traulls.jl ont le même type de boucle externe que l'algorithme pratique vu plus haut, mais diffèrent par la résolution des sous-problèmes.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Traulls.jl: exploiter la structure}
+
+Traulls.jl résout
+$$
+\min_x\ \frac{1}{2}\|r(x)\|^2 \quad \mbox{t.q. } g(x) = 0,\ Ax = b,\ \ell \leq x \leq u,
+$$
+où $r$ est le vecteur des résidus, de matrice jacobienne $J_r(x)$. Seules les contraintes $g(x) = 0$ entrent dans $L_A$, dont la matrice hessienne est
+$$
+\nabla^2_{xx} L_A(x, y; \mu) = \underbrace{J_r(x)^TJ_r(x) + \frac{1}{\mu}J(x)^TJ(x)}_{\mbox{\scriptsize premier ordre: disponible}}
++ \underbrace{\sum_i r_i(x)\nabla^2 r_i(x) + \sum_i y_i^+\nabla^2 g_i(x)}_{\mbox{\scriptsize second ordre: à approcher}}.
+$$
+
+\begin{itemize}
+\item
+Le premier terme (Gauss-Newton) ne demande que les matrices jacobiennes, et contient la partie mal conditionnée en $\frac{1}{\mu}$.
+\item
+Le second est petit si les résidus et les multiplicateurs le sont, ou si $r$ et $g$ sont presque affines.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Traulls.jl: un pas moins standard}
+
+\begin{itemize}
+\item
+{\blue Modèle.}
+Gauss-Newton, plus une correction $B_k$ de type SR1 {\red structurée}:
+$$
+B_{k+1}s_k = \left( J_r(x_{k+1}) - J_r(x_k) \right)^Tr(x_{k+1}) + \left( J(x_{k+1}) - J(x_k) \right)^Ty^+_{k+1}.
+$$
+Elle n'est ajoutée que si la décroissance relative de $L_A$ est faible.
+\item
+{\blue Pas.}
+Région de confiance en norme infinie: un point de Cauchy, puis du gradient conjugué projeté.
+\end{itemize}
+
+{\blue Point de Cauchy sur un polyèdre.}
+Avec $\Omega = \{x \,|\, Ax = b,\ \ell \leq x \leq u\}$, le chemin du gradient projeté est $P_{\Omega}[x_k - t\nabla_x L_A]$.
+\begin{itemize}
+\item
+Si $\Omega$ est une boîte, la projection est immédiate. Sinon, elle demande de résoudre un {\red problème quadratique} pour chaque valeur de $t$.
+\item
+Traulls.jl suit plutôt la direction de plus forte pente projetée sur des {\blue faces emboîtées} de $\Omega$: une borne atteinte reste fixée. Seules des projections sur des sous-espaces sont nécessaires.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Traulls.jl: résultats et question ouverte}
+
+{\blue Résultats.}
+Sur les 71 instances de moindres carrés où Percival.jl converge, il demande en moyenne géométrique 4.3 fois le temps de Traulls.jl et 2.9 fois ses évaluations de résidus, malgré des dérivées secondes exactes.
+\begin{itemize}
+\item
+Le gain vient principalement de la structure, que Percival.jl n'exploite pas.
+\item
+Limite: $B_k$ est dense, ce qui pèse quand $n$ est grand.
+\end{itemize}
+
+\mbox{}
+
+{\blue Question ouverte.}
+Les faces emboîtées redonnent le chemin du gradient projeté si $\Omega$ est une boîte, mais les deux chemins peuvent différer sur un polyèdre général.
+\begin{itemize}
+\item
+La convergence globale est démontrée pour le chemin simplifié.
+\item
+Quel serait le surcoût du chemin exact, et serait-il compensé par de meilleurs pas?
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Références}
+
+\begin{itemize}
+\item
+J. Nocedal et S. J. Wright, \textit{Numerical Optimization}, 2\textsuperscript{e} édition, Springer, 2006, chapitre~17.
+\item
+D. P. Bertsekas, \textit{Constrained Optimization and Lagrange Multiplier Methods}, Academic Press, 1982.
+\item
+M. R. Hestenes, ``Multiplier and gradient methods'', \textit{Journal of Optimization Theory and Applications}, 4, 303--320, 1969.
+\item
+M. J. D. Powell, ``A method for nonlinear constraints in minimization problems'', dans R. Fletcher (éd.), \textit{Optimization}, Academic Press, 283--298, 1969.
+\item
+P. Borie, F. Bastin et S. Dellacherie, ``A structured quasi-Newton augmented Lagrangian algorithm for nonlinear least squares with linear and nonlinear constraints'', prépublication, arXiv\string:2607.11239, 2026.
+\end{itemize}
+
+\end{frame}
+
+\end{document}
