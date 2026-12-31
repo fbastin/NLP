@@ -37,8 +37,8 @@ NLP/
 | **12** | Optimisation avec contraintes : méthodes de pénalité | [`slides/12_Contraint-Penalisation.tex`](slides/12_Contraint-Penalisation.tex) | [`pdf/12_Contraint-Penalisation.pdf`](pdf/12_Contraint-Penalisation.pdf) |
 | **13** | Optimisation avec contraintes : méthodes de points intérieurs | [`slides/13_Contraint-MPI.tex`](slides/13_Contraint-MPI.tex) | [`pdf/13_Contraint-MPI.pdf`](pdf/13_Contraint-MPI.pdf) |
 | **14** | Optimisation avec contraintes : méthode du Lagrangien augmenté (IFT 6515) | [`slides/14_Contraint-LagrangienAugmente.tex`](slides/14_Contraint-LagrangienAugmente.tex) | [`pdf/14_Contraint-LagrangienAugmente.pdf`](pdf/14_Contraint-LagrangienAugmente.pdf) |
-| **15** | Optimisation sans contraintes : taux de convergence (IFT 6515) | [`slides/15_Noncontraint-TauxConvergence.tex`](slides/15_Noncontraint-TauxConvergence.tex) | [`pdf/15_Noncontraint-TauxConvergence.pdf`](pdf/15_Noncontraint-TauxConvergence.pdf) |
-| **16** | Optimisation sans contraintes : méthodes sans dérivées et pas aléatoires (IFT 6515) | [`slides/16_Noncontraint-SansDerivees.tex`](slides/16_Noncontraint-SansDerivees.tex) | [`pdf/16_Noncontraint-SansDerivees.pdf`](pdf/16_Noncontraint-SansDerivees.pdf) |
+| **15** | Optimisation sans contraintes : taux de convergence (aperçu commun, compléments pour IFT 6515) | [`slides/15_Noncontraint-TauxConvergence.tex`](slides/15_Noncontraint-TauxConvergence.tex) | [`pdf/15_Noncontraint-TauxConvergence.pdf`](pdf/15_Noncontraint-TauxConvergence.pdf) |
+| **16** | Optimisation sans contraintes : méthodes sans dérivées et pas aléatoires (aperçu commun, compléments pour IFT 6515) | [`slides/16_Noncontraint-SansDerivees.tex`](slides/16_Noncontraint-SansDerivees.tex) | [`pdf/16_Noncontraint-SansDerivees.pdf`](pdf/16_Noncontraint-SansDerivees.pdf) |
 
 ## Notebooks Julia
 

@@ -5,7 +5,7 @@
 \usepackage{xcolor}
 \setbeamertemplate{footline}[frame number]
 
-\title[IFT6515]{IFT 6515\\Fonctions à plusieurs variables\\Optimisation sans contraintes\\Méthodes sans dérivées et pas aléatoires}
+\title[IFT3515 / IFT6515]{IFT 3515 / IFT 6515\\Fonctions à plusieurs variables\\Optimisation sans contraintes\\Méthodes sans dérivées et pas aléatoires}
 \author[Fabian Bastin]{Fabian Bastin\\DIRO\\Université de Montréal}
 \date{}
 
@@ -52,7 +52,397 @@ Une méthode avec gradient sera alors presque toujours préférable.
 
 \mbox{}
 
-{\blue Seconde partie}: les méthodes où le pas a une composante aléatoire, avec ou sans dérivées.
+Nous verrons aussi des méthodes où {\blue le pas a une composante aléatoire}, avec ou sans dérivées.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Différences finies}
+
+Avec un pas $h > 0$ et $e_i$ le $i$\textsuperscript{e} vecteur de la base canonique,
+$$
+\frac{\partial f}{\partial x_i}(x) \approx \frac{f(x + h e_i) - f(x)}{h}
+\qquad \mbox{ou} \qquad
+\frac{\partial f}{\partial x_i}(x) \approx \frac{f(x + h e_i) - f(x - h e_i)}{2h}.
+$$
+Le gradient coûte $n$ évaluations de plus que $f(x)$ (différences {\blue avant}), ou $2n$ évaluations (différences {\blue centrées}).
+
+\mbox{}
+
+{\blue Bruit.}
+Supposons que l'on observe
+$$
+f(x) = \bar{f}(x) + \varphi(x), \qquad |\varphi(x)| \leq \eta,
+$$
+où $\bar{f}$ est lisse et $\varphi$ est le bruit.
+\begin{itemize}
+\item
+Il y a toujours un bruit: les arrondis donnent au mieux $\eta \approx 10^{-16} |f(x)|$.
+\item
+Un petit $h$ réduit l'erreur de troncature, mais {\red amplifie le bruit}, divisé par $h$.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Différences finies: illustration}
+
+Erreur sur la dérivée de $e^x$ en $x = 1$, sans bruit (arrondis seulement) et avec un bruit $\eta = 10^{-6}$ (pire cas sur 2000 tirages):
+\begin{center}
+\begin{tabular}{c|cc|cc}
+ & \multicolumn{2}{c|}{Arrondis} & \multicolumn{2}{c}{$\eta = 10^{-6}$} \\
+$h$ & avant & centrées & avant & centrées \\ \hline
+$10^{-1}$ & $1.4 \times 10^{-1}$ & $4.5 \times 10^{-3}$ & $1.4 \times 10^{-1}$ & $4.5 \times 10^{-3}$ \\
+$10^{-2}$ & $1.4 \times 10^{-2}$ & $4.5 \times 10^{-5}$ & $1.4 \times 10^{-2}$ & {\blue $1.4 \times 10^{-4}$} \\
+$10^{-3}$ & $1.4 \times 10^{-3}$ & $4.5 \times 10^{-7}$ & {\blue $3.3 \times 10^{-3}$} & $9.8 \times 10^{-4}$ \\
+$10^{-5}$ & $1.4 \times 10^{-5}$ & {\blue $5.9 \times 10^{-11}$} & $2.0 \times 10^{-1}$ & $9.9 \times 10^{-2}$ \\
+$10^{-8}$ & {\blue $6.6 \times 10^{-9}$} & $6.6 \times 10^{-9}$ & {\red $2.0 \times 10^{2\phantom{-}}$} & {\red $9.8 \times 10^{1\phantom{-}}$} \\
+$10^{-12}$ & $4.3 \times 10^{-4}$ & $2.1 \times 10^{-4}$ & {\red $2.0 \times 10^{6\phantom{-}}$} & {\red $9.8 \times 10^{5\phantom{-}}$}
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item
+Le meilleur pas dépend du bruit: la théorie donne ici $h^* \approx 0.0012$ (avant) et $h^* \approx 0.010$ (centrées) pour $\eta = 10^{-6}$.
+\item
+{\red Le pas $h = 10^{-8}$, usuel sans bruit, est désastreux avec du bruit.}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Ensembles générateurs positifs}
+
+Pour garantir une descente, il faut des directions dans {\blue tous les demi-espaces}.
+
+\begin{defn}
+La {\blue mesure du cosinus} d'un ensemble fini $D$ de vecteurs non nuls est
+$$
+\mbox{cm}(D) = \min_{v \ne 0} \max_{d \in D} \frac{v^T d}{\| v \| \| d \|}.
+$$
+$D$ est un ensemble {\blue générateur positif} de $\RR^n$ si tout $v \in \RR^n$ est une combinaison à coefficients positifs ou nuls d'éléments de $D$. Cela équivaut à $\mbox{cm}(D) > 0$.
+\end{defn}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.72]
+\foreach \a in {0,90,180,270} \draw[blue,thick,-{Stealth[length=5pt]}] (0,0) -- (\a:1);
+\node at (0,-1.6) {\scriptsize $\{ \pm e_1, \pm e_2 \}$: $\mbox{cm} = 1/\sqrt{2}$};
+\begin{scope}[xshift=6cm]
+\foreach \a in {90,210,330} \draw[blue,thick,-{Stealth[length=5pt]}] (0,0) -- (\a:1);
+\node at (0,-1.6) {\scriptsize simplexe régulier: $\mbox{cm} = 1/2$};
+\end{scope}
+\begin{scope}[xshift=12cm]
+\foreach \a in {0,60,90} \draw[red,thick,-{Stealth[length=5pt]}] (0,0) -- (\a:1);
+\node at (0,-1.6) {\scriptsize non générateur: $\mbox{cm} < 0$};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Recherche directe directionnelle}
+
+Soient $D$ un ensemble générateur positif de vecteurs unitaires, $c > 0$, $\theta \in (0,1)$ et $\phi \geq 1$.
+
+\begin{description}
+\item[Étape 0]
+Choisir $x_0$ et $\alpha_0 > 0$. Poser $k = 0$.
+\item[Étape 1 (sondage)]
+Chercher $d \in D$ satisfaisant la condition de {\blue décroissance suffisante}
+$$
+f(x_k + \alpha_k d) < f(x_k) - c\, \alpha_k^2.
+$$
+\item[Étape 2 (succès)]
+Si un tel $d$ existe, poser $x_{k+1} = x_k + \alpha_k d$, et choisir $\alpha_{k+1} \in [\alpha_k, \phi \alpha_k]$.
+\item[Étape 3 (échec)]
+Sinon, poser $x_{k+1} = x_k$ et $\alpha_{k+1} = \theta \alpha_k$.
+\item[Étape 4]
+Arrêt si $\alpha_{k+1}$ est assez petit. Sinon, $k \leftarrow k+1$ et retour à l'étape 1.
+\end{description}
+
+\begin{itemize}
+\item
+Sondage {\blue opportuniste}: on accepte la première direction qui convient. Un échec coûte $|D|$ évaluations.
+\item
+Si $f$ est minorée et $\nabla f$ lipschitzienne, $\liminf_k \| \nabla f(x_k) \| = 0$. Si $f$ n'est pas lisse, {\blue MADS} renouvelle les directions pour ne pas rester bloqué.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Méthode de Nelder et Mead}
+
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+On maintient un {\blue simplexe} de $n+1$ sommets, triés:
+$$
+f(x_1) \leq f(x_2) \leq \ldots \leq f(x_{n+1}).
+$$
+On tente de remplacer le pire sommet $x_{n+1}$ par un point de la droite
+$$
+\bar{x}(t) = \bar{x} + t (x_{n+1} - \bar{x}),
+$$
+où $\bar{x} = \frac{1}{n} \sum_{i=1}^n x_i$ est le centre de gravité des autres sommets.
+
+\mbox{}
+
+{\red Aucune garantie de convergence} si $n \geq 2$. Sans lien avec la programmation linéaire.
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+\coordinate (x1) at (0,-1.1);
+\coordinate (x2) at (0,1.1);
+\coordinate (x3) at (1.7,0);
+\draw[thick,fill=blue!8] (x1) -- (x2) -- (x3) -- cycle;
+\draw[dashed,gray] (x1) -- (0.85,-0.55) -- (0,0) -- cycle;
+\draw[blue] (-3.4,0) -- (1.7,0);
+\foreach \x in {-3.4,-1.7,-0.85,0.85} \fill[blue] (\x,0) circle (2pt);
+\foreach \p/\a in {x1/below,x2/above} \fill (\p) circle (2pt);
+\fill[red] (x3) circle (2pt) node[right] {\scriptsize $x_3$};
+\fill (0,0) circle (1.3pt);
+\node[below] at (x1) {\scriptsize $x_1$};
+\node[above] at (x2) {\scriptsize $x_2$};
+\node[blue,above] at (-3.4,0) {\scriptsize $\bar{x}(-2)$};
+\node[blue,below] at (-1.8,0) {\scriptsize $\bar{x}(-1)$};
+\node[blue,above] at (-0.95,0) {\scriptsize $\bar{x}(-\frac{1}{2})$};
+\node[blue,above] at (0.78,-0.05) {\scriptsize $\bar{x}(\frac{1}{2})$};
+\end{tikzpicture}
+
+\mbox{}
+
+{\footnotesize
+\begin{tabular}{l|l}
+$\bar{x}(-1)$ & réflexion \\
+$\bar{x}(-2)$ & expansion \\
+$\bar{x}(-\frac{1}{2})$, $\bar{x}(\frac{1}{2})$ & contractions externe, interne \\
+pointillés & rétrécissement vers $x_1$
+\end{tabular}}
+\end{center}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Méthodes fondées sur des modèles}
+
+{\blue Idée.}
+Garder la structure des régions de confiance, mais construire le modèle par {\blue interpolation} plutôt qu'avec les dérivées:
+$$
+m_k(x_k + s) = c + g^T s + \frac{1}{2} s^T G s, \qquad m_k(y_i) = f(y_i) \ \mbox{ pour } y_i \in Y_k,
+$$
+où $Y_k$ est un ensemble de points déjà évalués, et contient $x_k$.
+
+\mbox{}
+
+\begin{center}
+\begin{tabular}{l|c|r|r|r}
+Modèle & Points nécessaires & $n = 10$ & $n = 50$ & $n = 100$ \\ \hline
+Linéaire & $n+1$ & 11 & 51 & 101 \\
+Quadratique, changement minimal & $2n+1$ (usuel) & 21 & 101 & 201 \\
+Quadratique complet & $\frac{1}{2}(n+1)(n+2)$ & 66 & 1326 & 5151
+\end{tabular}
+\end{center}
+
+\mbox{}
+
+{\blue Changement minimal} (NEWUOA, Powell): les conditions d'interpolation ne déterminent pas $G_{k+1}$, et l'on choisit celle qui minimise $\| G_{k+1} - G_k \|_F$.
+C'est le même principe que pour les mises à jour {\blue quasi-Newton}.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparaison: Rosenbrock sans bruit}
+
+\begin{columns}[T]
+\begin{column}{0.50\textwidth}
+\begin{center}
+\begin{tikzpicture}[x=0.034cm,y=0.42cm]
+\draw[gray!40] (0,0) -- (160,0) (0,-2) -- (160,-2) (0,-4) -- (160,-4) (0,-6) -- (160,-6);
+\draw[->] (0,-7.2) -- (168,-7.2);
+\draw[->] (0,-7.2) -- (0,2.1) node[right] {\scriptsize $\log_{10}$ (meilleure valeur de $f$)};
+\foreach \y in {0,-2,-4,-6} \draw (0,\y) -- (-2.5,\y) node[left] {\scriptsize $\y$};
+\foreach \x in {0,40,80,120,160} \draw (\x,-7.2) -- (\x,-7.35) node[below] {\scriptsize \x};
+\node at (80,-8.7) {\scriptsize évaluations de $f$};
+\draw[red,thick,dashed] plot coordinates {(1,1.38) (5,1.38) (9,0.72) (25,0.72) (29,0.68) (160,0.67)};
+\draw[black,thick] plot coordinates {(1,1.38) (5,1.38) (9,1.00) (13,0.67) (17,0.61) (21,0.60) (25,0.53) (29,0.48) (33,0.44) (37,0.40) (41,0.33) (45,0.30) (49,0.21) (53,0.14) (57,0.11) (61,-0.06) (65,-0.09) (69,-0.17) (73,-0.22) (77,-0.25) (81,-0.28) (85,-0.33) (89,-0.41) (93,-0.52) (97,-0.75) (101,-0.96) (105,-1.30) (109,-1.30) (113,-1.46) (117,-1.71) (121,-1.97) (125,-2.00) (129,-3.00) (133,-3.00) (137,-3.58) (141,-4.60) (145,-4.84) (149,-5.66) (153,-5.91) (155,-6.70)};
+\draw[blue,thick] plot coordinates {(1,1.38) (5,1.38) (9,0.40) (13,0.31) (17,0.16) (21,-0.03) (25,-0.10) (29,-0.17) (33,-0.36) (37,-0.41) (41,-0.55) (45,-0.71) (49,-0.81) (53,-1.06) (57,-1.12) (61,-1.41) (65,-1.88) (69,-3.03) (73,-3.03) (77,-3.47) (81,-3.47) (85,-3.67) (89,-4.74) (93,-5.44) (97,-5.59) (101,-5.59) (103,-6.30)};
+\node[red,above left] at (164,0.6) {\scriptsize recherche directe};
+\node[blue,left] at (84,-4.4) {\scriptsize modèles};
+\node[right] at (146,-4.8) {\scriptsize N.-M.};
+\end{tikzpicture}
+\end{center}
+\end{column}
+\begin{column}{0.48\textwidth}
+Évaluations pour $f(x) \leq 10^{-6}$, avec $x_0 = (-1.2, 1)$:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{l|r}
+Recherche par coordonnées & 16\,085 \\
+Recherche directe, $\pm e_i$ & 10\,902 \\
+Nelder-Mead & 155 \\
+BFGS, différences avant & 118 \\
+Modèles quadratiques & 103 \\ \hline
+BFGS, gradient exact & 51
+\end{tabular}
+\end{center}
+
+{\footnotesize Implantations simples, écrites pour cet exemple. La dernière ligne ne compte pas les calculs de $\nabla f$.}
+\end{column}
+\end{columns}
+
+Dans une vallée étroite et courbe, les directions $\pm e_i$ obligent à de très petits pas. Exploiter la {\blue courbure} change l'ordre de grandeur.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Pourquoi introduire du hasard?}
+
+\begin{enumerate}
+\item
+{\blue Réduire le coût du sondage.}
+Garantir une direction de descente demande au moins $n+1$ directions.
+En obtenir une {\blue avec une bonne probabilité} en demande beaucoup moins.
+\item
+{\blue Explorer globalement.}
+Les méthodes précédentes sont locales. Accepter parfois un point moins bon permet de sortir d'un bassin d'attraction.
+\item
+{\blue Traiter de grands ensembles de données.}
+Si $f$ est une moyenne sur un grand nombre d'observations, un échantillon suffit pour estimer $\nabla f$.
+\end{enumerate}
+
+\mbox{}
+
+{\blue Ce qui change dans la théorie.}
+\begin{itemize}
+\item
+Les itérés sont des variables aléatoires. On démontre une convergence en espérance, en probabilité, ou presque sûre.
+\item
+En pratique, on rapporte une {\red distribution de résultats} sur plusieurs essais, avec les germes utilisés, jamais un seul essai.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Recuit simulé}
+
+On tire un candidat $y$ autour de $x_k$, et on pose $\Delta f = f(y) - f(x_k)$ (critère de Metropolis):
+\begin{itemize}
+\item
+si $\Delta f < 0$, on accepte $y$;
+\item
+sinon, on accepte $y$ avec la probabilité $\displaystyle \exp \left( - \Delta f / T_k \right)$.
+\end{itemize}
+
+\mbox{}
+
+\begin{itemize}
+\item
+La {\blue température} $T_k > 0$ décroît vers 0: exploration au début, descente à la fin.
+\item
+Si $T$ est fixe et si le tirage des candidats est symétrique, la loi des itérés tend, sous des hypothèses de régularité, vers une loi de densité proportionnelle à $\exp(-f(x)/T)$, qui se concentre sur les minima globaux quand $T \downarrow 0$.
+\item
+Le choix de la {\blue loi des candidats} est aussi important que celui de $T_k$.
+\end{itemize}
+
+\mbox{}
+
+Le notebook \texttt{recuit.ipynb} en donne une implantation, avec $T_{k+1} = \alpha T_k$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Gradient stochastique}
+
+Soit
+$$
+f(x) = E[F(x, \xi)]
+\qquad \mbox{ou} \qquad
+f(x) = \frac{1}{N} \sum_{i=1}^N f_i(x), \ \mbox{ avec $N$ très grand}.
+$$
+On remplace $\nabla f(x_k)$ par un estimateur $G_k$, par exemple $\nabla f_{i_k}(x_k)$ avec $i_k$ tiré uniformément, ou une moyenne sur un petit échantillon (\textit{mini-batch}):
+$x_{k+1} = x_k - \alpha_k G_k$.
+
+
+{\blue Hypothèses.} Conditionnellement à $x_k$,
+\begin{equation}\label{eq:hyp}
+E[G_k] = \nabla f(x_k), \qquad E \left[ \| G_k - \nabla f(x_k) \|^2 \right] \leq \sigma^2.
+\end{equation}
+
+\begin{itemize}
+\item
+$-G_k$ {\red n'est pas toujours une direction de descente}: $f(x_k)$ ne décroît qu'en moyenne.
+\item
+Pas de recherche linéaire usuelle, puisque $f$ n'est pas calculée: le choix de $\alpha_k$ est central.
+\item
+Avec un seul $i_k$, une itération coûte $N$ fois moins qu'un gradient complet.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Quelle méthode choisir?}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{l|l|l}
+Situation & Méthode & Logiciels \\ \hline
+\rule{0pt}{2.6ex}Code source disponible, $f$ lisse & différentiation automatique & tout solveur \\
+$f$ lisse, peu coûteuse, bruit faible & quasi-Newton, différences finies & \\
+$f$ lisse, coûteuse, $n$ modéré & modèles, région de confiance & NEWUOA, BOBYQA \\
+$f$ non lisse, échecs, boîte noire contrainte & MADS & NOMAD \\
+$n \leq 10$, réponse rapide, sans garantie & Nelder-Mead & Optim.jl, SciPy \\
+Plusieurs minima locaux & départs multiples, recuit, CMA-ES & \\
+Moyenne sur de très nombreuses données & gradient stochastique & PyTorch, Flux.jl
+\end{tabular}
+\end{center}
+
+\mbox{}
+
+\begin{itemize}
+\item
+PRIMA est une réécriture moderne des codes de Powell (NEWUOA, BOBYQA, \ldots), utilisable depuis Julia avec \texttt{PRIMA.jl}. NOMAD l'est avec \texttt{NOMAD.jl}.
+\item
+{\blue Comparer} à budget d'évaluations égal, sur plusieurs problèmes et plusieurs germes, par exemple avec des profils de données.
+\item
+Au-delà d'une centaine de variables, sans structure à exploiter, {\red l'absence de gradient devient très pénalisante}.
+\end{itemize}
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Compléments pour IFT 6515
+% ------------------------------------------------------------------------------
+
+\appendix
+
+\begin{frame}
+\frametitle{Compléments pour IFT 6515}
+
+L'aperçu commun à IFT 3515 et IFT 6515 s'arrête ici. Les pages suivantes sont à étudier par les personnes inscrites en IFT 6515.
+
+\mbox{}
+
+\begin{itemize}
+\item
+Panorama; différences finies et bruit
+\item
+Recherche directe: convergence et complexité
+\item
+Fonctions non lisses et contraintes en boîte noire: MADS
+\item
+Nelder-Mead: une itération, contre-exemple de McKinnon
+\item
+Modèles interpolés et région de confiance
+\item
+Directions aléatoires, recherche aléatoire, recuit simulé
+\item
+Gradient stochastique: pas fixe et pas décroissant
+\end{itemize}
 
 \end{frame}
 
@@ -88,34 +478,6 @@ Nous considérons $\min_{x \in \RR^n} f(x)$, et $\| \cdot \|$ est la norme eucli
 % ------------------------------------------------------------------------------
 
 \begin{frame}
-\frametitle{Différences finies}
-
-Avec un pas $h > 0$ et $e_i$ le $i$\textsuperscript{e} vecteur de la base canonique,
-$$
-\frac{\partial f}{\partial x_i}(x) \approx \frac{f(x + h e_i) - f(x)}{h}
-\qquad \mbox{ou} \qquad
-\frac{\partial f}{\partial x_i}(x) \approx \frac{f(x + h e_i) - f(x - h e_i)}{2h}.
-$$
-Le gradient coûte $n$ évaluations de plus que $f(x)$ (différences {\blue avant}), ou $2n$ évaluations (différences {\blue centrées}).
-
-\mbox{}
-
-{\blue Bruit.}
-Supposons que l'on observe
-$$
-f(x) = \bar{f}(x) + \varphi(x), \qquad |\varphi(x)| \leq \eta,
-$$
-où $\bar{f}$ est lisse et $\varphi$ est le bruit.
-\begin{itemize}
-\item
-Il y a toujours un bruit: les arrondis donnent au mieux $\eta \approx 10^{-16} |f(x)|$.
-\item
-Un petit $h$ réduit l'erreur de troncature, mais {\red amplifie le bruit}, divisé par $h$.
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
 \frametitle{Différences finies et bruit}
 
 \begin{lem}[d'après le lemme 9.1, Nocedal \& Wright]
@@ -135,32 +497,6 @@ En soustrayant, les termes pairs s'annulent. Il reste $|R_+ - R_-| / (2h) \leq L
 
 La borne est minimale en $h^* = (3 \eta / L)^{1/3}$.
 Pour les différences avant, avec $\nabla \bar{f}$ lipschitzienne de constante $L_1$, la borne est $\frac{L_1 h}{2} + \frac{2 \eta}{h}$, et $h^* = 2 \sqrt{\eta / L_1}$.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Différences finies: illustration}
-
-Erreur sur la dérivée de $e^x$ en $x = 1$, sans bruit (arrondis seulement) et avec un bruit $\eta = 10^{-6}$ (pire cas sur 2000 tirages):
-\begin{center}
-\begin{tabular}{c|cc|cc}
- & \multicolumn{2}{c|}{Arrondis} & \multicolumn{2}{c}{$\eta = 10^{-6}$} \\
-$h$ & avant & centrées & avant & centrées \\ \hline
-$10^{-1}$ & $1.4 \times 10^{-1}$ & $4.5 \times 10^{-3}$ & $1.4 \times 10^{-1}$ & $4.5 \times 10^{-3}$ \\
-$10^{-2}$ & $1.4 \times 10^{-2}$ & $4.5 \times 10^{-5}$ & $1.4 \times 10^{-2}$ & {\blue $1.4 \times 10^{-4}$} \\
-$10^{-3}$ & $1.4 \times 10^{-3}$ & $4.5 \times 10^{-7}$ & {\blue $3.3 \times 10^{-3}$} & $9.8 \times 10^{-4}$ \\
-$10^{-5}$ & $1.4 \times 10^{-5}$ & {\blue $5.9 \times 10^{-11}$} & $2.0 \times 10^{-1}$ & $9.9 \times 10^{-2}$ \\
-$10^{-8}$ & {\blue $6.6 \times 10^{-9}$} & $6.6 \times 10^{-9}$ & {\red $2.0 \times 10^{2\phantom{-}}$} & {\red $9.8 \times 10^{1\phantom{-}}$} \\
-$10^{-12}$ & $4.3 \times 10^{-4}$ & $2.1 \times 10^{-4}$ & {\red $2.0 \times 10^{6\phantom{-}}$} & {\red $9.8 \times 10^{5\phantom{-}}$}
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\item
-Les pas optimaux prévus pour $\eta = 10^{-6}$ sont $h^* \approx 0.0012$ (avant) et $h^* \approx 0.010$ (centrées).
-\item
-{\red Le pas $h = 10^{-8}$, usuel sans bruit, est désastreux avec du bruit.}
-\end{itemize}
 
 \end{frame}
 
@@ -215,39 +551,9 @@ Méthode acceptable si les variables sont {\blue peu couplées}, lente sinon.
 \end{frame}
 
 \begin{frame}
-\frametitle{Ensembles générateurs positifs}
-
-Pour garantir une descente, il faut des directions dans {\blue tous les demi-espaces}.
-
-\begin{defn}
-La {\blue mesure du cosinus} d'un ensemble fini $D$ de vecteurs non nuls est
-$$
-\mbox{cm}(D) = \min_{v \ne 0} \max_{d \in D} \frac{v^T d}{\| v \| \| d \|}.
-$$
-$D$ est un ensemble {\blue générateur positif} de $\RR^n$ si tout $v \in \RR^n$ est une combinaison à coefficients positifs ou nuls d'éléments de $D$. Cela équivaut à $\mbox{cm}(D) > 0$.
-\end{defn}
-
-\begin{center}
-\begin{tikzpicture}[scale=0.72]
-\foreach \a in {0,90,180,270} \draw[blue,thick,-{Stealth[length=5pt]}] (0,0) -- (\a:1);
-\node at (0,-1.6) {\scriptsize $\{ \pm e_1, \pm e_2 \}$: $\mbox{cm} = 1/\sqrt{2}$};
-\begin{scope}[xshift=6cm]
-\foreach \a in {90,210,330} \draw[blue,thick,-{Stealth[length=5pt]}] (0,0) -- (\a:1);
-\node at (0,-1.6) {\scriptsize simplexe régulier: $\mbox{cm} = 1/2$};
-\end{scope}
-\begin{scope}[xshift=12cm]
-\foreach \a in {0,60,90} \draw[red,thick,-{Stealth[length=5pt]}] (0,0) -- (\a:1);
-\node at (0,-1.6) {\scriptsize non générateur: $\mbox{cm} < 0$};
-\end{scope}
-\end{tikzpicture}
-\end{center}
-
-\end{frame}
-
-\begin{frame}
 \frametitle{Mesure du cosinus}
 
-Si $v = -\nabla f(x) \ne 0$, il existe donc $d \in D$ tel que
+Par définition de $\mbox{cm}(D)$, si $v = -\nabla f(x) \ne 0$, il existe $d \in D$ tel que
 \begin{equation}\label{eq:cm}
 - \nabla f(x)^T d \geq \mbox{cm}(D)\, \| \nabla f(x) \| \, \| d \|:
 \end{equation}
@@ -268,36 +574,6 @@ Un ensemble générateur positif a au moins $n+1$ vecteurs, comme le simplexe r�
 {\blue Compromis}: $2n$ évaluations pour un cosinus $1/\sqrt{n}$, ou $n+1$ pour un cosinus $1/n$.
 \item
 La recherche par coordonnées n'explore qu'un axe à la fois, $\{ \pm e_i \}$: $\mbox{cm} = 0$ si $n \geq 2$.
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Recherche directe directionnelle}
-
-Soient $D$ un ensemble générateur positif de vecteurs unitaires, $c > 0$, $\theta \in (0,1)$ et $\phi \geq 1$.
-
-\begin{description}
-\item[Étape 0]
-Choisir $x_0$ et $\alpha_0 > 0$. Poser $k = 0$.
-\item[Étape 1 (sondage)]
-Chercher $d \in D$ satisfaisant la condition de {\blue décroissance suffisante}
-$$
-f(x_k + \alpha_k d) < f(x_k) - c\, \alpha_k^2.
-$$
-\item[Étape 2 (succès)]
-Si un tel $d$ existe, poser $x_{k+1} = x_k + \alpha_k d$, et choisir $\alpha_{k+1} \in [\alpha_k, \phi \alpha_k]$.
-\item[Étape 3 (échec)]
-Sinon, poser $x_{k+1} = x_k$ et $\alpha_{k+1} = \theta \alpha_k$.
-\item[Étape 4]
-Arrêt si $\alpha_{k+1}$ est assez petit. Sinon, $k \leftarrow k+1$ et retour à l'étape 1.
-\end{description}
-
-\begin{itemize}
-\item
-Sondage {\blue opportuniste}: on accepte la première direction qui convient. Un échec coûte $|D|$ évaluations.
-\item
-On peut ajouter une étape de {\blue recherche} libre, par exemple avec un modèle de $f$, avant le sondage.
 \end{itemize}
 
 \end{frame}
@@ -458,7 +734,7 @@ L'ensemble des directions de descente peut être {\blue arbitrairement étroit}:
 
 \mbox{}
 
-Deux paramètres, avec $\delta_k \leq \Delta_k$:
+Avant le sondage, une étape de {\blue recherche} libre est permise. Deux paramètres, avec $\delta_k \leq \Delta_k$:
 \begin{itemize}
 \item
 $\Delta_k$ borne la {\blue taille du cadre} de sondage;
@@ -547,61 +823,6 @@ Le logiciel de référence, {\blue NOMAD}, est développé à Montréal (GERAD, 
 % ------------------------------------------------------------------------------
 
 \begin{frame}
-\frametitle{Méthode de Nelder et Mead}
-
-\begin{columns}[T]
-\begin{column}{0.52\textwidth}
-On maintient un {\blue simplexe} de $n+1$ sommets, triés:
-$$
-f(x_1) \leq f(x_2) \leq \ldots \leq f(x_{n+1}).
-$$
-À chaque itération, on tente de remplacer le pire sommet $x_{n+1}$ par un point de la droite
-$$
-\bar{x}(t) = \bar{x} + t (x_{n+1} - \bar{x}),
-$$
-où $\bar{x} = \frac{1}{n} \sum_{i=1}^n x_i$ est le centre de gravité des autres sommets.
-
-\mbox{}
-
-{\red Aucun rapport avec la méthode du simplexe en programmation linéaire.}
-\end{column}
-\begin{column}{0.46\textwidth}
-\begin{center}
-\begin{tikzpicture}[scale=0.95]
-\coordinate (x1) at (0,-1.1);
-\coordinate (x2) at (0,1.1);
-\coordinate (x3) at (1.7,0);
-\draw[thick,fill=blue!8] (x1) -- (x2) -- (x3) -- cycle;
-\draw[dashed,gray] (x1) -- (0.85,-0.55) -- (0,0) -- cycle;
-\draw[blue] (-3.4,0) -- (1.7,0);
-\foreach \x in {-3.4,-1.7,-0.85,0.85} \fill[blue] (\x,0) circle (2pt);
-\foreach \p/\a in {x1/below,x2/above} \fill (\p) circle (2pt);
-\fill[red] (x3) circle (2pt) node[right] {\scriptsize $x_3$};
-\fill (0,0) circle (1.3pt);
-\node[below] at (x1) {\scriptsize $x_1$};
-\node[above] at (x2) {\scriptsize $x_2$};
-\node[blue,above] at (-3.4,0) {\scriptsize $\bar{x}(-2)$};
-\node[blue,below] at (-1.8,0) {\scriptsize $\bar{x}(-1)$};
-\node[blue,above] at (-0.95,0) {\scriptsize $\bar{x}(-\frac{1}{2})$};
-\node[blue,above] at (0.78,-0.05) {\scriptsize $\bar{x}(\frac{1}{2})$};
-\end{tikzpicture}
-
-\mbox{}
-
-{\footnotesize
-\begin{tabular}{l|l}
-$\bar{x}(-1)$ & réflexion \\
-$\bar{x}(-2)$ & expansion \\
-$\bar{x}(-\frac{1}{2})$, $\bar{x}(\frac{1}{2})$ & contractions externe, interne \\
-pointillés & rétrécissement vers $x_1$
-\end{tabular}}
-\end{center}
-\end{column}
-\end{columns}
-
-\end{frame}
-
-\begin{frame}
 \frametitle{Nelder et Mead: une itération}
 
 Soit $f_t = f(\bar{x}(t))$. On évalue d'abord la réflexion, $f_{-1}$.
@@ -663,34 +884,6 @@ Si le simplexe dégénère, on {\blue redémarre} depuis le meilleur point.
 % ------------------------------------------------------------------------------
 
 \begin{frame}
-\frametitle{Méthodes fondées sur des modèles}
-
-{\blue Idée.}
-Garder la structure des régions de confiance, mais construire le modèle par {\blue interpolation} plutôt qu'avec les dérivées:
-$$
-m_k(x_k + s) = c + g^T s + \frac{1}{2} s^T G s, \qquad m_k(y_i) = f(y_i) \ \mbox{ pour } y_i \in Y_k,
-$$
-où $Y_k$ est un ensemble de points déjà évalués, et contient $x_k$.
-
-\mbox{}
-
-\begin{center}
-\begin{tabular}{l|c|r|r|r}
-Modèle & Points nécessaires & $n = 10$ & $n = 50$ & $n = 100$ \\ \hline
-Linéaire & $n+1$ & 11 & 51 & 101 \\
-Quadratique, changement minimal & $2n+1$ (usuel) & 21 & 101 & 201 \\
-Quadratique complet & $\frac{1}{2}(n+1)(n+2)$ & 66 & 1326 & 5151
-\end{tabular}
-\end{center}
-
-\mbox{}
-
-{\blue Changement minimal} (NEWUOA, Powell): les conditions d'interpolation ne déterminent pas $G_{k+1}$, et l'on choisit celle qui minimise $\| G_{k+1} - G_k \|_F$.
-C'est le même principe que pour les mises à jour {\blue quasi-Newton}.
-
-\end{frame}
-
-\begin{frame}
 \frametitle{Qualité du modèle et géométrie}
 
 \begin{lem}
@@ -749,51 +942,6 @@ Avec un contrôle de la géométrie, on retrouve la convergence globale vers un 
 \end{frame}
 
 \begin{frame}
-\frametitle{Comparaison: Rosenbrock sans bruit}
-
-\begin{columns}[T]
-\begin{column}{0.50\textwidth}
-\begin{center}
-\begin{tikzpicture}[x=0.034cm,y=0.42cm]
-\draw[gray!40] (0,0) -- (160,0) (0,-2) -- (160,-2) (0,-4) -- (160,-4) (0,-6) -- (160,-6);
-\draw[->] (0,-7.2) -- (168,-7.2);
-\draw[->] (0,-7.2) -- (0,2.1) node[right] {\scriptsize $\log_{10}$ (meilleure valeur de $f$)};
-\foreach \y in {0,-2,-4,-6} \draw (0,\y) -- (-2.5,\y) node[left] {\scriptsize $\y$};
-\foreach \x in {0,40,80,120,160} \draw (\x,-7.2) -- (\x,-7.35) node[below] {\scriptsize \x};
-\node at (80,-8.7) {\scriptsize évaluations de $f$};
-\draw[red,thick,dashed] plot coordinates {(1,1.38) (5,1.38) (9,0.72) (25,0.72) (29,0.68) (160,0.67)};
-\draw[black,thick] plot coordinates {(1,1.38) (5,1.38) (9,1.00) (13,0.67) (17,0.61) (21,0.60) (25,0.53) (29,0.48) (33,0.44) (37,0.40) (41,0.33) (45,0.30) (49,0.21) (53,0.14) (57,0.11) (61,-0.06) (65,-0.09) (69,-0.17) (73,-0.22) (77,-0.25) (81,-0.28) (85,-0.33) (89,-0.41) (93,-0.52) (97,-0.75) (101,-0.96) (105,-1.30) (109,-1.30) (113,-1.46) (117,-1.71) (121,-1.97) (125,-2.00) (129,-3.00) (133,-3.00) (137,-3.58) (141,-4.60) (145,-4.84) (149,-5.66) (153,-5.91) (155,-6.70)};
-\draw[blue,thick] plot coordinates {(1,1.38) (5,1.38) (9,0.40) (13,0.31) (17,0.16) (21,-0.03) (25,-0.10) (29,-0.17) (33,-0.36) (37,-0.41) (41,-0.55) (45,-0.71) (49,-0.81) (53,-1.06) (57,-1.12) (61,-1.41) (65,-1.88) (69,-3.03) (73,-3.03) (77,-3.47) (81,-3.47) (85,-3.67) (89,-4.74) (93,-5.44) (97,-5.59) (101,-5.59) (103,-6.30)};
-\node[red,above left] at (164,0.6) {\scriptsize recherche directe};
-\node[blue,left] at (84,-4.4) {\scriptsize modèles};
-\node[right] at (146,-4.8) {\scriptsize N.-M.};
-\end{tikzpicture}
-\end{center}
-\end{column}
-\begin{column}{0.48\textwidth}
-Évaluations pour $f(x) \leq 10^{-6}$, avec $x_0 = (-1.2, 1)$:
-
-\begin{center}
-\footnotesize
-\begin{tabular}{l|r}
-Recherche par coordonnées & 16\,085 \\
-Recherche directe, $\pm e_i$ & 10\,902 \\
-Nelder-Mead & 155 \\
-BFGS, différences avant & 118 \\
-Modèles quadratiques & 103 \\ \hline
-BFGS, gradient exact & 51
-\end{tabular}
-\end{center}
-
-{\footnotesize Implantations simples, écrites pour cet exemple. La dernière ligne ne compte pas les calculs de $\nabla f$.}
-\end{column}
-\end{columns}
-
-Dans une vallée étroite et courbe, les directions $\pm e_i$ obligent à de très petits pas. Exploiter la {\blue courbure} change l'ordre de grandeur.
-
-\end{frame}
-
-\begin{frame}
 \frametitle{Comparaison: Rosenbrock avec bruit}
 
 On observe $f(x) + \eta\, u$, avec $u$ uniforme sur $[-1,1]$, tiré à chaque évaluation. Budget: 400 évaluations.
@@ -823,34 +971,6 @@ Nelder-Mead et les modèles comparent des points espacés, et n'ont pas de pas $
 % ------------------------------------------------------------------------------
 % Directions aléatoires
 % ------------------------------------------------------------------------------
-
-\begin{frame}
-\frametitle{Pourquoi introduire du hasard?}
-
-\begin{enumerate}
-\item
-{\blue Réduire le coût du sondage.}
-Garantir une direction de descente demande au moins $n+1$ directions.
-En obtenir une {\blue avec une bonne probabilité} en demande beaucoup moins.
-\item
-{\blue Explorer globalement.}
-Les méthodes précédentes sont locales. Accepter parfois un point moins bon permet de sortir d'un bassin d'attraction.
-\item
-{\blue Traiter de grands ensembles de données.}
-Si $f$ est une moyenne sur un grand nombre d'observations, un échantillon suffit pour estimer $\nabla f$.
-\end{enumerate}
-
-\mbox{}
-
-{\blue Ce qui change dans la théorie.}
-\begin{itemize}
-\item
-Les itérés sont des variables aléatoires. On démontre une convergence en espérance, en probabilité, ou presque sûre.
-\item
-En pratique, on rapporte une {\red distribution de résultats} sur plusieurs essais, avec les germes utilisés, jamais un seul essai.
-\end{itemize}
-
-\end{frame}
 
 \begin{frame}
 \frametitle{Directions aléatoires}
@@ -1006,34 +1126,6 @@ Il faut donc exploiter une structure, ou se contenter d'heuristiques.
 \end{frame}
 
 \begin{frame}
-\frametitle{Recuit simulé}
-
-On tire un candidat $y$ autour de $x_k$, et on pose $\Delta f = f(y) - f(x_k)$ (critère de Metropolis):
-\begin{itemize}
-\item
-si $\Delta f < 0$, on accepte $y$;
-\item
-sinon, on accepte $y$ avec la probabilité $\displaystyle \exp \left( - \Delta f / T_k \right)$.
-\end{itemize}
-
-\mbox{}
-
-\begin{itemize}
-\item
-La {\blue température} $T_k > 0$ décroît vers 0: exploration au début, descente à la fin.
-\item
-Si $T$ est fixe et si le tirage des candidats est symétrique, la loi des itérés tend, sous des hypothèses de régularité, vers une loi de densité proportionnelle à $\exp(-f(x)/T)$, qui se concentre sur les minima globaux quand $T \downarrow 0$.
-\item
-Le choix de la {\blue loi des candidats} est aussi important que celui de $T_k$.
-\end{itemize}
-
-\mbox{}
-
-Le notebook \texttt{recuit.ipynb} en donne une implantation, avec $T_{k+1} = \alpha T_k$.
-
-\end{frame}
-
-\begin{frame}
 \frametitle{Recuit simulé: refroidissement}
 
 \begin{thm}[Hajek, 1988, énoncé informel]
@@ -1083,35 +1175,6 @@ $r = 1$: un candidat peut sauter au minimum voisin, et {\blue la température ne
 % ------------------------------------------------------------------------------
 % Gradient stochastique
 % ------------------------------------------------------------------------------
-
-\begin{frame}
-\frametitle{Gradient stochastique}
-
-Soit
-$$
-f(x) = E[F(x, \xi)]
-\qquad \mbox{ou} \qquad
-f(x) = \frac{1}{N} \sum_{i=1}^N f_i(x), \ \mbox{ avec $N$ très grand}.
-$$
-On remplace $\nabla f(x_k)$ par un estimateur $G_k$, par exemple $\nabla f_{i_k}(x_k)$ avec $i_k$ tiré uniformément, ou une moyenne sur un petit échantillon (\textit{mini-batch}):
-$x_{k+1} = x_k - \alpha_k G_k$.
-
-
-{\blue Hypothèses.} Conditionnellement à $x_k$,
-\begin{equation}\label{eq:hyp}
-E[G_k] = \nabla f(x_k), \qquad E \left[ \| G_k - \nabla f(x_k) \|^2 \right] \leq \sigma^2.
-\end{equation}
-
-\begin{itemize}
-\item
-$-G_k$ {\red n'est pas toujours une direction de descente}: $f(x_k)$ ne décroît qu'en moyenne.
-\item
-Pas de recherche linéaire usuelle, puisque $f$ n'est pas calculée: le choix de $\alpha_k$ est central.
-\item
-Avec un seul $i_k$, une itération coûte $N$ fois moins qu'un gradient complet.
-\end{itemize}
-
-\end{frame}
 
 \begin{frame}
 \frametitle{Gradient stochastique à pas fixe}
@@ -1247,37 +1310,6 @@ Efficace pour une {\blue précision modérée} et $N$ grand, {\red inadapté si 
 % ------------------------------------------------------------------------------
 % Synthèse
 % ------------------------------------------------------------------------------
-
-\begin{frame}
-\frametitle{Quelle méthode choisir?}
-
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{l|l|l}
-Situation & Méthode & Logiciels \\ \hline
-\rule{0pt}{2.6ex}Code source disponible, $f$ lisse & différentiation automatique & tout solveur \\
-$f$ lisse, peu coûteuse, bruit faible & quasi-Newton, différences finies & \\
-$f$ lisse, coûteuse, $n$ modéré & modèles, région de confiance & NEWUOA, BOBYQA \\
-$f$ non lisse, échecs, boîte noire contrainte & MADS & NOMAD \\
-$n \leq 10$, réponse rapide, sans garantie & Nelder-Mead & Optim.jl, SciPy \\
-Plusieurs minima locaux & départs multiples, recuit, CMA-ES & \\
-Moyenne sur de très nombreuses données & gradient stochastique & PyTorch, Flux.jl
-\end{tabular}
-\end{center}
-
-\mbox{}
-
-\begin{itemize}
-\item
-PRIMA est une réécriture moderne des codes de Powell (NEWUOA, BOBYQA, \ldots), utilisable depuis Julia avec \texttt{PRIMA.jl}. NOMAD l'est avec \texttt{NOMAD.jl}.
-\item
-{\blue Comparer} à budget d'évaluations égal, sur plusieurs problèmes et plusieurs germes, par exemple avec des profils de données.
-\item
-Au-delà d'une centaine de variables, sans structure à exploiter, {\red l'absence de gradient devient très pénalisante}.
-\end{itemize}
-
-\end{frame}
 
 \begin{frame}
 \frametitle{Synthèse}

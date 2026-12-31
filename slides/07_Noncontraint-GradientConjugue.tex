@@ -708,192 +708,13 @@ Notons
 $$
 \overline{B} := R^{-\top}BR^{-1}, \quad \overline{c} = R^{-\top}c.
 $$
-Ne voulons pas former explicitement $\overline{B}$ et $\overline{c}$ comme $\overline{B}$ pourrait être dense alors que $B$ serait creuse.
+Nous ne voulons pas former explicitement $\overline{B}$ et $\overline{c}$ comme $\overline{B}$ pourrait être dense alors que $B$ serait creuse.
 Nous souhaitons plutôt une méthode implicite.
 
 \mbox{}
 
 Le but est de trouver $R$ facile à inverser et tel que $M = R^\top R$ approxime bien $B$, en regroupant les valeurs propres de $M^{-1}B$.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Factorisation de Cholesky exacte}
-
-Si nous calculons la factorisation de Cholesky exacte
-\[
-B = L L^{\top},
-\]
-alors en choisissant $R = L^\top$, nous obtenons
-\[
-R^{-\top} B R^{-1} = I,
-\]
-et le gradient conjugué converge en une seule itération.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Factorisation de Cholesky exacte}
-
-La Cholesky exacte vérifie les relations
-\[
-R_{ii}
-= \sqrt{ B_{ii} - \sum_{k<i} R_{k i}^2 },
-\]
-\[
-R_{ij}
-= \frac{1}{R_{ii}}
-\left(
-B_{ij} - \sum_{k<i} R_{k i} R_{k j}
-\right),
-\quad j>i.
-\]
-
-Ces formules introduisent naturellement du \emph{remplissage}, et par conséquent cette factorisation est souvent trop coûteuse pour les matrices
-creuses de grande taille.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Factorisation de Cholesky incomplète}
-
-La factorisation de Cholesky incomplète consiste à construire une matrice
-triangulaire $R$ telle que
-\[
-B \approx R^\top R,
-\]
-tout en imposant une structure de parcimonie prédéfinie.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Cholesky incomplète IC(0)}
-
-	Soit
-\[
-\mathcal S = \{(i,j)\mid B_{ij} \neq 0,\ i \le j\}.
-\]
-
-La factorisation \textbf{IC(0)} cherche une matrice triangulaire supérieure $R$
-vérifiant
-\[
-R_{ij} = 0 \quad \text{si } (i,j)\notin \mathcal S,
-\]
-et telle que
-\[
-R^\top R \approx B.
-\]
-
-Autrement dit :
-\begin{itemize}
-	\item la structure creuse de $R$ est fixée \emph{a priori},
-	\item aucun nouveau coefficient non nul (\emph{fill-in}) n’est autorisé.
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Modification IC(0)}
-
-Pour IC(0), on modifie la seconde relation comme suit :
-\[
-R_{ij} =
-\begin{cases}
-	\dfrac{1}{R_{ii}}
-	\left(
-	B_{ij}
-	- \sum\limits_{\substack{k<i \\ (k,i),(k,j)\in\mathcal S}}
-	R_{k i} R_{k j}
-	\right),
-	& \text{si } (i,j)\in\mathcal S, \\[2ex]
-	0,
-	& \text{si } (i,j)\notin\mathcal S.
-\end{cases}
-\]
-
-Ainsi :
-\begin{itemize}
-	\item les mises à jour hors du motif $\mathcal S$ sont simplement ignorées,
-	\item aucun nouveau coefficient non nul n’est créé,
-	\item la factorisation reste peu coûteuse.
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Effet spectral du préconditionnement}
-
-Nous pouvons écrire
-\[
-B = R^\top R + E,
-\]
-où $E$ est une matrice d’erreur symétrique.
-
-Le préconditionneur est alors
-\[
-M = R^\top R.
-\]
-
-Le système préconditionné s’écrit
-\[
-R^{-\top} B R^{-1}
-= I + R^{-\top} E R^{-1}.
-\]
-
-Si $E$ est de norme faible, les valeurs propres de la matrice préconditionnée
-sont regroupées autour de $1$, ce qui entraîne une convergence rapide
-du gradient conjugué.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Définie-positivité et échec possible de la Cholesky incomplète}
-
-La factorisation de Cholesky exacte construit une factorisation
-\[
-B = R^\top R,
-\]
-pour laquelle tous les pivots intermédiaires sont strictement positifs :
-\[
-B_{ii} - \sum_{k<i} R_{k i}^2 > 0,
-\qquad i = 1,\dots,n.
-\]
-les pivots calculés sont alors
-\[
-R_{ii}
-= \sqrt{
-	B_{ii}
-	- \sum_{\substack{k<i \\ (k,i)\in\mathcal S}} R_{k i}^2
-},
-\]
-où $\mathcal S$ désigne le motif de parcimonie imposé.
-
-Même si $B$ est symétrique définie positive, la factorisation de Cholesky
-incomplète (IC) peut cependant \emph{échouer}, vu que
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Définie-positivité et échec possible de la Cholesky incomplète}
-
-Il peut arriver que
-\[
-B_{ii}
-- \sum_{\substack{k<i \\ (k,i)\in\mathcal S}} R_{k i}^2
-\le 0,
-\]
-malgré la définie-positivité globale de $B$. Dans ce cas, la racine carrée
-n’est pas définie et la factorisation échoue.
-
-\mbox{}
-
-Cet échec est dû au caractère \emph{approché} de la factorisation et à la
-suppression de contributions nécessaires à la positivité des pivots
-intermédiaires.
-
-\mbox{}
-
-Plusieurs stratégies existent face à ce problème. La plus simple est d'arrêter la factorisation si ce cas se produit.
+Choix courant: la \textcolor{blue}{factorisation de Cholesky incomplète}, avec $R$ triangulaire creuse (voir les compléments).
 
 \end{frame}
 
@@ -1139,6 +960,208 @@ Incrémenter $k$ de 1.
 Retour à l'étape 1.
 	\end{description}
 	
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Compléments: pages non présentées au cours
+% ------------------------------------------------------------------------------
+
+\appendix
+
+\begin{frame}
+\frametitle{Compléments}
+
+\mbox{}
+
+\begin{center}
+{\Large Préconditionnement par factorisation de Cholesky incomplète}
+
+\bigskip
+\bigskip
+
+Ces pages ne sont pas présentées au cours. Elles sont à lire, ou à travailler en TP.
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Factorisation de Cholesky exacte}
+
+Si nous calculons la factorisation de Cholesky exacte
+\[
+B = L L^{\top},
+\]
+alors en choisissant $R = L^\top$, nous obtenons
+\[
+R^{-\top} B R^{-1} = I,
+\]
+et le gradient conjugué converge en une seule itération.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Factorisation de Cholesky exacte}
+
+La Cholesky exacte vérifie les relations
+\[
+R_{ii}
+= \sqrt{ B_{ii} - \sum_{k<i} R_{k i}^2 },
+\]
+\[
+R_{ij}
+= \frac{1}{R_{ii}}
+\left(
+B_{ij} - \sum_{k<i} R_{k i} R_{k j}
+\right),
+\quad j>i.
+\]
+
+Ces formules introduisent naturellement du \emph{remplissage}, et par conséquent cette factorisation est souvent trop coûteuse pour les matrices
+creuses de grande taille.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Factorisation de Cholesky incomplète}
+
+La factorisation de Cholesky incomplète consiste à construire une matrice
+triangulaire $R$ telle que
+\[
+B \approx R^\top R,
+\]
+tout en imposant une structure de parcimonie prédéfinie.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Cholesky incomplète IC(0)}
+
+	Soit
+\[
+\mathcal S = \{(i,j)\mid B_{ij} \neq 0,\ i \le j\}.
+\]
+
+La factorisation \textbf{IC(0)} cherche une matrice triangulaire supérieure $R$
+vérifiant
+\[
+R_{ij} = 0 \quad \text{si } (i,j)\notin \mathcal S,
+\]
+et telle que
+\[
+R^\top R \approx B.
+\]
+
+Autrement dit :
+\begin{itemize}
+	\item la structure creuse de $R$ est fixée \emph{a priori},
+	\item aucun nouveau coefficient non nul (\emph{fill-in}) n’est autorisé.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Modification IC(0)}
+
+Pour IC(0), on modifie la seconde relation comme suit :
+\[
+R_{ij} =
+\begin{cases}
+	\dfrac{1}{R_{ii}}
+	\left(
+	B_{ij}
+	- \sum\limits_{\substack{k<i \\ (k,i),(k,j)\in\mathcal S}}
+	R_{k i} R_{k j}
+	\right),
+	& \text{si } (i,j)\in\mathcal S, \\[2ex]
+	0,
+	& \text{si } (i,j)\notin\mathcal S.
+\end{cases}
+\]
+
+Ainsi :
+\begin{itemize}
+	\item les mises à jour hors du motif $\mathcal S$ sont simplement ignorées,
+	\item aucun nouveau coefficient non nul n’est créé,
+	\item la factorisation reste peu coûteuse.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Effet spectral du préconditionnement}
+
+Nous pouvons écrire
+\[
+B = R^\top R + E,
+\]
+où $E$ est une matrice d’erreur symétrique.
+
+Le préconditionneur est alors
+\[
+M = R^\top R.
+\]
+
+Le système préconditionné s’écrit
+\[
+R^{-\top} B R^{-1}
+= I + R^{-\top} E R^{-1}.
+\]
+
+Si $E$ est de norme faible, les valeurs propres de la matrice préconditionnée
+sont regroupées autour de $1$, ce qui entraîne une convergence rapide
+du gradient conjugué.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Définie-positivité et échec possible de la Cholesky incomplète}
+
+La factorisation de Cholesky exacte construit une factorisation
+\[
+B = R^\top R,
+\]
+pour laquelle tous les pivots intermédiaires sont strictement positifs :
+\[
+B_{ii} - \sum_{k<i} R_{k i}^2 > 0,
+\qquad i = 1,\dots,n.
+\]
+les pivots calculés sont alors
+\[
+R_{ii}
+= \sqrt{
+	B_{ii}
+	- \sum_{\substack{k<i \\ (k,i)\in\mathcal S}} R_{k i}^2
+},
+\]
+où $\mathcal S$ désigne le motif de parcimonie imposé.
+
+Même si $B$ est symétrique définie positive, la factorisation de Cholesky
+incomplète (IC) peut cependant \emph{échouer}, vu que
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Définie-positivité et échec possible de la Cholesky incomplète}
+
+Il peut arriver que
+\[
+B_{ii}
+- \sum_{\substack{k<i \\ (k,i)\in\mathcal S}} R_{k i}^2
+\le 0,
+\]
+malgré la définie-positivité globale de $B$. Dans ce cas, la racine carrée
+n’est pas définie et la factorisation échoue.
+
+\mbox{}
+
+Cet échec est dû au caractère \emph{approché} de la factorisation et à la
+suppression de contributions nécessaires à la positivité des pivots
+intermédiaires.
+
+\mbox{}
+
+Plusieurs stratégies existent face à ce problème. La plus simple est d'arrêter la factorisation si ce cas se produit.
+
 \end{frame}
 
 \end{document}

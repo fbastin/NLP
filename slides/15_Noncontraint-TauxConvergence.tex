@@ -5,7 +5,7 @@
 \usepackage{xcolor}
 \setbeamertemplate{footline}[frame number]
 
-\title[IFT6515]{IFT 6515\\Fonctions à plusieurs variables\\Optimisation sans contraintes\\Taux de convergence}
+\title[IFT3515 / IFT6515]{IFT 3515 / IFT 6515\\Fonctions à plusieurs variables\\Optimisation sans contraintes\\Taux de convergence}
 \author[Fabian Bastin]{Fabian Bastin\\DIRO\\Université de Montréal}
 \date{}
 
@@ -114,9 +114,295 @@ Comme les normes de $\RR^n$ sont équivalentes, les convergences superlinéaire 
 \end{frame}
 
 \begin{frame}
+\frametitle{Plus forte pente}
+
+Soit $f(x) = \frac{1}{2} x^T B x + b^T x + a$, avec $B \succ 0$, de valeurs propres $0 < \lambda_1 \leq \ldots \leq \lambda_n$.
+
+\begin{thm}[théorème 3.3, Nocedal \& Wright]
+Avec recherche linéaire exacte, la méthode de plus forte pente satisfait
+$$
+\| x_{k+1} - x^* \|_B \leq \frac{\lambda_n - \lambda_1}{\lambda_n + \lambda_1} \| x_k - x^* \|_B
+= \frac{\kappa(B) - 1}{\kappa(B) + 1} \| x_k - x^* \|_B.
+$$
+\end{thm}
+
+\begin{itemize}
+\item
+Convergence linéaire {\blue en norme $\| \cdot \|_B$}, et pour $f(x_k) - f(x^*) = \frac{1}{2} \| e_k \|_B^2$ avec le taux au carré.
+\item
+Si $\kappa(B) = 1$, une seule itération suffit. Si $\kappa(B)$ est grand, le taux est proche de 1.
+\item
+Si $f \in C^2$ n'est pas quadratique, $f(x_k) - f(x^*)$ suit la même borne asymptotiquement, avec $\kappa(H_*)$, si $H_* \succ 0$.
+\item
+Un pas fixe assez petit, ou une recherche d'Armijo, ne change que la constante: {\red la convergence reste linéaire}.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Coût en itérations}
+
+Pour réduire $\| e_k \|_B$ d'un facteur $\varepsilon$, il suffit que
+$$
+k \geq \frac{\ln(1/\varepsilon)}{\ln \frac{\kappa+1}{\kappa-1}} \approx \frac{\kappa}{2} \ln \frac{1}{\varepsilon}.
+$$
+
+Avec $\varepsilon = 10^{-6}$:
+\begin{center}
+\begin{tabular}{r|c|r}
+$\kappa$ & Taux $\frac{\kappa-1}{\kappa+1}$ & Itérations \\ \hline
+$10$ & $0.8182$ & 69 \\
+$100$ & $0.9802$ & 691 \\
+$1\,000$ & $0.9980$ & 6\,908 \\
+$10\,000$ & $0.9998$ & 69\,078
+\end{tabular}
+\end{center}
+
+\mbox{}
+
+Le nombre d'itérations est {\red proportionnel au conditionnement}.
+Or un changement d'échelle des variables suffit à changer $\kappa$: la plus forte pente dépend du choix des unités.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Méthode de Newton: convergence locale}
+
+Nous considérons l'itération {\blue pure}, avec un pas unitaire: $x_{k+1} = x_k - H_k^{-1} g_k$.
+
+\begin{thm}[d'après le théorème 3.5, Nocedal \& Wright]
+Soit $f \in C^2$ autour de $x^*$, avec $\nabla f(x^*) = 0$ et $H_*$ inversible.
+Si $x_0$ est suffisamment proche de $x^*$, alors
+\begin{enumerate}
+\item
+l'itération est bien définie et $\{ x_k \}$ converge {\blue superlinéairement} vers $x^*$;
+\item
+si de plus $H$ est lipschitzienne de constante $L$ autour de $x^*$, la convergence est {\blue quadratique}:
+$$
+\| x_{k+1} - x^* \| \leq L \| H_*^{-1} \| \, \| x_k - x^* \|^2.
+$$
+\end{enumerate}
+\end{thm}
+
+\begin{itemize}
+\item
+Le cas univarié déjà démontré supposait $f \in C^3$, ce qui implique $f''$ localement lipschitzienne.
+\item
+$H_* \succ 0$ n'est pas requis: {\red Newton est aussi attiré par les maxima et les points de selle}.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Chaque hypothèse compte}
+
+Trois exemples univariés, de minimiseur $x^* = 0$:
+\begin{center}
+\begin{tabular}{l|l|l|l}
+$f(x)$ & Hypothèse en défaut & Itération de Newton & Effet \\ \hline
+\rule{0pt}{3.2ex}$x^4$ & $H_*$ singulière & $x_{k+1} = \frac{2}{3} x_k$ & linéaire \\[1.2ex]
+$\frac{1}{2} x^2 + \frac{4}{15} |x|^{5/2}$ & $H$ non lipschitzienne & $x_{k+1} = \frac{\mbox{\scriptsize sgn}(x_k) |x_k|^{3/2}}{3(1+\sqrt{|x_k|})}$ & ordre $\frac{3}{2}$ \\[1.8ex]
+$\sqrt{1+x^2}$ & $x_0$ trop loin de $x^*$ & $x_{k+1} = -x_k^3$ & divergence si $|x_0| > 1$
+\end{tabular}
+\end{center}
+
+Le troisième exemple est convexe, avec $f'' > 0$ partout:
+\begin{center}
+\begin{tabular}{r|rrrr}
+$x_0$ & $x_1$ & $x_2$ & $x_3$ & $x_4$ \\ \hline
+$0.9$ & $-0.729$ & $0.387$ & $-0.058$ & $0.0002$ \\
+$1.0$ & $-1$ & $1$ & $-1$ & $1$ \\
+$1.1$ & $-1.331$ & $2.358$ & $-13.11$ & $2253$
+\end{tabular}
+\end{center}
+{\red Même si $f$ est strictement convexe, il faut une globalisation.}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence de BFGS}
+
+\begin{thm}[théorème 6.6, Nocedal \& Wright]
+Soit $f \in C^2$, et supposons que les itérés de BFGS convergent vers un minimiseur $x^*$, avec $H_* \succ 0$ et $\| H(x) - H_* \| \leq L \| x - x^* \|$ autour de $x^*$.
+Si
+$$
+\sum_{k=1}^{\infty} \| x_k - x^* \| < \infty,
+$$
+alors $\{ x_k \}$ converge superlinéairement vers $x^*$.
+\end{thm}
+
+\begin{itemize}
+\item
+La sommabilité est vérifiée si $mI \preceq H(x) \preceq MI$ pour tout $x$, avec $m > 0$, et si la recherche linéaire satisfait les conditions de Wolfe.
+\item
+L'hypothèse porte sur la suite: sans convexité, la convergence de BFGS n'est pas garantie.
+\item
+Le théorème ne dit pas que $B_k \rightarrow H_*$.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Newton inexact}
+
+En grande dimension, le système $H_k d_k = -g_k$ est résolu approximativement, par exemple par gradient conjugué.
+Une {\blue suite de forçage} $\{ \eta_k \}$ contrôle le résidu:
+$$
+r_k = H_k d_k + g_k, \qquad \| r_k \| \leq \eta_k \| g_k \|.
+$$
+
+\begin{thm}[théorèmes 7.1 et 7.2, Nocedal \& Wright]
+Soit $f \in C^2$ autour de $x^*$, avec $\nabla f(x^*) = 0$ et $H_* \succ 0$. Soit $x_{k+1} = x_k + d_k$, avec $\eta_k \leq \eta < 1$.
+Si $x_0$ est suffisamment proche de $x^*$, alors $x_k \rightarrow x^*$, et
+\begin{enumerate}
+\item
+$\| g_k \|$ converge {\blue linéairement} vers 0;
+\item
+si $\eta_k \rightarrow 0$, $\{ x_k \}$ converge {\blue superlinéairement};
+\item
+si $\eta_k = O(\| g_k \|)$ et si $H$ est lipschitzienne autour de $x^*$, $\{ x_k \}$ converge {\blue quadratiquement}.
+\end{enumerate}
+\end{thm}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Plus forte pente et gradient conjugué}
+
+Nombre d'itérations suffisant, selon les bornes, pour réduire $\| e_k \|_B$ d'un facteur $10^{-6}$:
+\begin{center}
+\begin{tabular}{r|c|r|c|r}
+ & \multicolumn{2}{c|}{Plus forte pente} & \multicolumn{2}{c}{Gradient conjugué} \\
+$\kappa$ & $\frac{\kappa-1}{\kappa+1}$ & Itérations & $\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}$ & Itérations \\[1ex] \hline
+$10$ & $0.8182$ & 69 & $0.5195$ & 23 \\
+$100$ & $0.9802$ & 691 & $0.8182$ & 73 \\
+$1\,000$ & $0.9980$ & 6\,908 & $0.9387$ & 230 \\
+$10\,000$ & $0.9998$ & 69\,078 & $0.9802$ & 726
+\end{tabular}
+\end{center}
+
+\mbox{}
+
+\begin{itemize}
+\item
+$O(\kappa)$ itérations pour la plus forte pente, {\blue $O(\sqrt{\kappa})$} pour le gradient conjugué.
+\item
+Le coût par itération est du même ordre: un produit $B d$ et quelques produits scalaires.
+\item
+En arithmétique exacte, le gradient conjugué s'arrête aussi après au plus $n$ itérations.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Comparaison: fonction de Rosenbrock}
+
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\begin{center}
+\begin{tikzpicture}[x=0.158cm,y=0.345cm]
+\draw[gray!40] (0,-2) -- (40,-2) (0,-4) -- (40,-4) (0,-6) -- (40,-6) (0,-8) -- (40,-8) (0,-10) -- (40,-10);
+\draw[->] (0,-12.5) -- (42,-12.5);
+\draw[->] (0,-12.5) -- (0,1.2) node[right] {\scriptsize $\log_{10} \| e_k \|$};
+\foreach \y in {0,-2,-4,-6,-8,-10,-12} \draw (0,\y) -- (-0.5,\y) node[left] {\scriptsize $\y$};
+\foreach \x in {0,10,20,30,40} \draw (\x,-12.5) -- (\x,-12.7) node[below] {\scriptsize \x};
+\node at (20,-14.3) {\scriptsize $k$};
+\draw[red,thick,dashed] plot coordinates {(0,0.34) (2,0.31) (4,0.31) (6,0.31) (8,0.31) (10,0.30) (12,0.30) (14,0.30) (16,0.30) (18,0.30) (20,0.30) (22,0.30) (24,0.30) (26,0.30) (28,0.30) (30,0.30) (32,-1.00) (34,-1.01) (36,-1.01) (38,-1.01) (40,-1.01)};
+\draw[black,thick] plot coordinates {(0,0.34) (1,0.34) (2,0.29) (3,0.26) (4,0.23) (5,0.21) (6,0.19) (7,0.17) (8,0.13) (9,0.09) (10,0.03) (11,-0.03) (12,-0.16) (13,-0.23) (14,-0.38) (15,-0.53) (16,-0.88) (17,-1.15) (18,-2.04) (19,-2.93) (20,-5.56) (21,-9.87)};
+\draw[blue,thick] plot coordinates {(0,0.34) (1,0.30) (2,0.26) (3,0.26) (4,0.23) (5,0.22) (6,0.21) (7,0.21) (8,0.20) (9,0.18) (10,0.16) (11,0.13) (12,0.10) (13,0.05) (14,0.06) (15,0.04) (16,-0.01) (17,-0.00) (18,-0.03) (19,-0.14) (20,-0.12) (21,-0.18) (22,-0.29) (23,-0.31) (24,-0.47) (25,-0.61) (26,-0.78) (27,-1.08) (28,-1.11) (29,-1.44) (30,-2.29) (31,-2.81) (32,-4.61) (33,-6.10) (34,-7.96) (35,-11.93)};
+\node[left] at (20.3,-8) {\scriptsize Newton};
+\node[blue,left] at (33.5,-8.8) {\scriptsize BFGS};
+\node[red,left] at (41,0.9) {\scriptsize plus forte pente};
+\end{tikzpicture}
+\end{center}
+\end{column}
+\begin{column}{0.44\textwidth}
+Wolfe, $\beta_1 = 10^{-4}$, $\beta_2 = 0.9$, $\alpha_{\mbox{\scriptsize init}} = 1$.
+
+\mbox{}
+
+Itérations pour $\| e_k \| \leq 10^{-5}$:
+\begin{center}
+\begin{tabular}{l|r}
+Plus forte pente & 11\,162 \\
+BFGS & 33 \\
+Newton & 20
+\end{tabular}
+\end{center}
+
+$\kappa(H_*) \approx 2508$, donc $\frac{\kappa-1}{\kappa+1} \approx 0.9992$: c'est aussi la réduction moyenne observée à la fin de la plus forte pente.
+\end{column}
+\end{columns}
+
+{\red La convergence rapide n'apparaît qu'à la fin}: les taux sont locaux.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Synthèse}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l|l|l|l}
+Méthode & Taux local & Hypothèses & Coût par itération \\ \hline
+\rule{0pt}{3ex}Plus forte pente & linéaire, $\frac{\kappa-1}{\kappa+1}$ & $H_* \succ 0$, pas exact & $g_k$, et $O(n)$ \\[0.8ex]
+Gradient conjugué & $2 \left( \frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1} \right)^k$ (depuis $x_0$) & $f$ quadratique, $B \succ 0$ & un produit $B d$, et $O(n)$ \\[1ex]
+BFGS & superlinéaire & $H_* \succ 0$, $H$ lipschitzienne & $g_k$, et $O(n^2)$ \\
+ & & et $\sum_k \| e_k \| < \infty$ & \\[0.8ex]
+Newton inexact & linéaire si $\eta_k \leq \eta < 1$ & $H_* \succ 0$, $\alpha_k = 1$ & $g_k$, produits $H_k v$ \\
+ & superlinéaire si $\eta_k \rightarrow 0$ & & \\
+ & quadratique si $\eta_k = O(\| g_k \|)$ & et $H$ lipschitzienne & \\[0.8ex]
+Newton & superlinéaire & $H_*$ inversible, $\alpha_k = 1$ & $g_k$, $H_k$, et $O(n^3)$ \\
+ & quadratique & et $H$ lipschitzienne & \\
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item
+Le meilleur taux ne donne pas toujours la méthode la plus rapide: il faut aussi compter le {\blue coût par itération}.
+\item
+Une mauvaise globalisation peut détruire le taux: pas unitaire refusé, région de confiance active, matrice hessienne modifiée sans nécessité.
+\end{itemize}
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Compléments pour IFT 6515
+% ------------------------------------------------------------------------------
+
+\appendix
+
+\begin{frame}
+\frametitle{Compléments pour IFT 6515}
+
+L'aperçu commun à IFT 3515 et IFT 6515 s'arrête ici. Les pages suivantes sont à étudier par les personnes inscrites en IFT 6515.
+
+\mbox{}
+
+\begin{itemize}
+\item
+Convergence R-linéaire; lien entre erreur, gradient et valeur de $f$
+\item
+Plus forte pente: preuves, pas fixe, cas sans forte convexité
+\item
+Newton: preuve, acceptation du pas unitaire
+\item
+Quasi-Newton: théorème de Dennis et Moré, BFGS
+\item
+Newton inexact et régions de confiance
+\item
+Gradient conjugué: polynômes et répartition des valeurs propres
+\item
+Taux de convergence et tests d'arrêt
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
 \frametitle{Convergence R-linéaire}
 
-Les définitions précédentes comparent deux erreurs successives: ce sont des taux Q (\textit{quotient}).
+Les définitions de l'aperçu comparent deux erreurs successives: ce sont des taux Q (\textit{quotient}).
 
 \begin{defn}
 La convergence est {\blue R-linéaire} (\textit{root}) s'il existe $C > 0$ et $r \in (0,1)$ tels que
@@ -244,15 +530,16 @@ $$
 \end{frame}
 
 \begin{frame}
-\frametitle{Plus forte pente: taux dans le cas quadratique}
+\frametitle{Plus forte pente: preuve du taux dans le cas quadratique}
 
-\begin{thm}[théorème 3.3, Nocedal \& Wright]
-La méthode de plus forte pente avec recherche linéaire exacte, appliquée à la fonction quadratique précédente, satisfait
+{\blue Rappel de l'énoncé.}
+Avec recherche linéaire exacte,
 $$
-\| x_{k+1} - x^* \|_B \leq \frac{\lambda_n - \lambda_1}{\lambda_n + \lambda_1} \| x_k - x^* \|_B
-= \frac{\kappa(B) - 1}{\kappa(B) + 1} \| x_k - x^* \|_B.
+\| e_{k+1} \|_B \leq \frac{\lambda_n - \lambda_1}{\lambda_n + \lambda_1} \| e_k \|_B
+= \frac{\kappa(B) - 1}{\kappa(B) + 1} \| e_k \|_B.
 $$
-\end{thm}
+
+\mbox{}
 
 {\blue Preuve.}
 Les deux lemmes donnent
@@ -261,13 +548,6 @@ $$
 = \left( \frac{\lambda_n - \lambda_1}{\lambda_n + \lambda_1} \right)^2 \| e_k \|_B^2.
 \eqno{\hbox{\qedsymbol}}
 $$
-
-\begin{itemize}
-\item
-Convergence linéaire {\blue en norme $\| \cdot \|_B$}, et pour $f(x_k) - f(x^*)$ avec le taux au carré.
-\item
-Si $\kappa(B) = 1$, une seule itération suffit. Si $\kappa(B)$ est grand, le taux est proche de 1.
-\end{itemize}
 
 \end{frame}
 
@@ -310,32 +590,6 @@ $\kappa = 4$, taux $0.6$
 
 L'erreur est multipliée à chaque itération par exactement $\frac{\kappa-1}{\kappa+1}$: le théorème ne peut pas être amélioré.
 On retrouve le zig-zag: $g_{k+1}^T g_k = 0$, et les directions $g_k$ alternent entre $(1,1)$ et $(1,-1)$.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Coût en itérations}
-
-Pour réduire $\| e_k \|_B$ d'un facteur $\varepsilon$, il suffit que
-$$
-k \geq \frac{\ln(1/\varepsilon)}{\ln \frac{\kappa+1}{\kappa-1}} \approx \frac{\kappa}{2} \ln \frac{1}{\varepsilon}.
-$$
-
-Avec $\varepsilon = 10^{-6}$:
-\begin{center}
-\begin{tabular}{r|c|r}
-$\kappa$ & Taux $\frac{\kappa-1}{\kappa+1}$ & Itérations \\ \hline
-$10$ & $0.8182$ & 69 \\
-$100$ & $0.9802$ & 691 \\
-$1\,000$ & $0.9980$ & 6\,908 \\
-$10\,000$ & $0.9998$ & 69\,078
-\end{tabular}
-\end{center}
-
-\mbox{}
-
-Le nombre d'itérations est {\red proportionnel au conditionnement}.
-Or un changement d'échelle des variables suffit à changer $\kappa$: la plus forte pente dépend du choix des unités.
 
 \end{frame}
 
@@ -500,35 +754,7 @@ On somme de $j=0$ à $k-1$; $f(x_j)$ décroît.
 % ------------------------------------------------------------------------------
 
 \begin{frame}
-\frametitle{Méthode de Newton: convergence locale}
-
-Nous considérons l'itération {\blue pure}, avec un pas unitaire: $x_{k+1} = x_k - H_k^{-1} g_k$.
-
-\begin{thm}[d'après le théorème 3.5, Nocedal \& Wright]
-Soit $f \in C^2$ autour de $x^*$, avec $\nabla f(x^*) = 0$ et $H_*$ inversible.
-Si $x_0$ est suffisamment proche de $x^*$, alors
-\begin{enumerate}
-\item
-l'itération est bien définie et $\{ x_k \}$ converge {\blue superlinéairement} vers $x^*$;
-\item
-si de plus $H$ est lipschitzienne de constante $L$ autour de $x^*$, la convergence est {\blue quadratique}:
-$$
-\| x_{k+1} - x^* \| \leq L \| H_*^{-1} \| \, \| x_k - x^* \|^2.
-$$
-\end{enumerate}
-\end{thm}
-
-\begin{itemize}
-\item
-Le cas univarié déjà démontré supposait $f \in C^3$, ce qui implique $f''$ localement lipschitzienne.
-\item
-$H_* \succ 0$ n'est pas requis: {\red Newton est aussi attiré par les maxima et les points de selle}.
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Méthode de Newton: preuve}
+\frametitle{Méthode de Newton: preuve de la convergence locale}
 
 {\blue Étape 1: expression de l'erreur.}
 Comme $\nabla f(x^*) = 0$, $g_k = \int_0^1 H(x^* + t e_k) e_k\, dt$, et
@@ -555,7 +781,7 @@ Si $\| e_0 \| \leq \rho$, alors $\| e_{k+1} \| \leq \frac{1}{2} \| e_k \|$ pour 
 \end{frame}
 
 \begin{frame}
-\frametitle{Méthode de Newton: preuve (suite)}
+\frametitle{Méthode de Newton: preuve de la convergence locale (suite)}
 
 {\blue Étape 4: convergence quadratique.}
 Si $H$ est lipschitzienne de constante $L$,
@@ -580,32 +806,6 @@ Le conditionnement n'apparaît pas dans l'ordre de convergence: un changement de
 \item
 Le nombre de chiffres exacts double à peu près à chaque itération, une fois $\| e_k \|$ petite.
 \end{itemize}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Chaque hypothèse compte}
-
-Trois exemples univariés, de minimiseur $x^* = 0$:
-\begin{center}
-\begin{tabular}{l|l|l|l}
-$f(x)$ & Hypothèse en défaut & Itération de Newton & Effet \\ \hline
-\rule{0pt}{3.2ex}$x^4$ & $H_*$ singulière & $x_{k+1} = \frac{2}{3} x_k$ & linéaire \\[1.2ex]
-$\frac{1}{2} x^2 + \frac{4}{15} |x|^{5/2}$ & $H$ non lipschitzienne & $x_{k+1} = \frac{\mbox{\scriptsize sgn}(x_k) |x_k|^{3/2}}{3(1+\sqrt{|x_k|})}$ & ordre $\frac{3}{2}$ \\[1.8ex]
-$\sqrt{1+x^2}$ & $x_0$ trop loin de $x^*$ & $x_{k+1} = -x_k^3$ & divergence si $|x_0| > 1$
-\end{tabular}
-\end{center}
-
-Le troisième exemple est convexe, avec $f'' > 0$ partout:
-\begin{center}
-\begin{tabular}{r|rrrr}
-$x_0$ & $x_1$ & $x_2$ & $x_3$ & $x_4$ \\ \hline
-$0.9$ & $-0.729$ & $0.387$ & $-0.058$ & $0.0002$ \\
-$1.0$ & $-1$ & $1$ & $-1$ & $1$ \\
-$1.1$ & $-1.331$ & $2.358$ & $-13.11$ & $2253$
-\end{tabular}
-\end{center}
-{\red Même si $f$ est strictement convexe, il faut une globalisation.}
 
 \end{frame}
 
@@ -776,32 +976,9 @@ Alors $\| g_{k+1} \| \leq M \| e_{k+1} \| = o(\| e_k \|) = o(\| d_k \|)$, et (\r
 \end{frame}
 
 \begin{frame}
-\frametitle{Convergence de BFGS}
-
-\begin{thm}[théorème 6.6, Nocedal \& Wright]
-Soit $f \in C^2$, et supposons que les itérés de BFGS convergent vers un minimiseur $x^*$, avec $H_* \succ 0$ et $\| H(x) - H_* \| \leq L \| x - x^* \|$ autour de $x^*$.
-Si
-$$
-\sum_{k=1}^{\infty} \| x_k - x^* \| < \infty,
-$$
-alors $\{ x_k \}$ converge superlinéairement vers $x^*$.
-\end{thm}
-
-\begin{itemize}
-\item
-La sommabilité est vérifiée dès que la convergence est R-linéaire. C'est le cas si $f$ est fortement convexe, avec $\nabla f$ lipschitzienne et une recherche linéaire de Wolfe.
-\item
-L'hypothèse porte sur la suite: sans convexité, la convergence de BFGS n'est pas garantie.
-\item
-Le théorème ne dit pas que $B_k \rightarrow H_*$.
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
 \frametitle{Convergence de BFGS: schéma de preuve}
 
-Nous admettons le théorème. La preuve (Nocedal \& Wright, section 6.4) suit trois étapes.
+Nous admettons le théorème de l'aperçu. La preuve (Nocedal \& Wright, section 6.4) suit trois étapes.
 
 \mbox{}
 
@@ -816,7 +993,7 @@ vaut $n$ si $B = I$, et est strictement plus grande pour toute autre matrice $B 
 \item
 {\blue Borner sa croissance.}
 La mise à jour BFGS permet de calculer $\mbox{tr}(\tilde{B}_{k+1})$ et $\det(\tilde{B}_{k+1})$.
-Avec l'hypothèse de sommabilité, on montre que l'augmentation totale de $\psi(\tilde{B}_k)$ est finie.
+Avec l'hypothèse de sommabilité, vérifiée dès que la convergence est R-linéaire, on montre que l'augmentation totale de $\psi(\tilde{B}_k)$ est finie.
 \item
 {\blue Conclure.}
 Comme $\psi$ est minorée, les termes qui la font décroître tendent vers 0, et cela n'est possible que si la condition (\ref{eq:dmb}) est satisfaite.
@@ -885,30 +1062,6 @@ En dimension $n$, on ne garantit en général que la convergence superlinéaire.
 % ------------------------------------------------------------------------------
 % Newton inexact
 % ------------------------------------------------------------------------------
-
-\begin{frame}
-\frametitle{Newton inexact}
-
-En grande dimension, le système $H_k d_k = -g_k$ est résolu approximativement, par exemple par gradient conjugué.
-Une {\blue suite de forçage} $\{ \eta_k \}$ contrôle le résidu:
-$$
-r_k = H_k d_k + g_k, \qquad \| r_k \| \leq \eta_k \| g_k \|.
-$$
-
-\begin{thm}[théorèmes 7.1 et 7.2, Nocedal \& Wright]
-Soit $f \in C^2$ autour de $x^*$, avec $\nabla f(x^*) = 0$ et $H_* \succ 0$. Soit $x_{k+1} = x_k + d_k$, avec $\eta_k \leq \eta < 1$.
-Si $x_0$ est suffisamment proche de $x^*$, alors $x_k \rightarrow x^*$, et
-\begin{enumerate}
-\item
-$\| g_k \|$ converge {\blue linéairement} vers 0;
-\item
-si $\eta_k \rightarrow 0$, $\{ x_k \}$ converge {\blue superlinéairement};
-\item
-si $\eta_k = O(\| g_k \|)$ et si $H$ est lipschitzienne autour de $x^*$, $\{ x_k \}$ converge {\blue quadratiquement}.
-\end{enumerate}
-\end{thm}
-
-\end{frame}
 
 \begin{frame}
 \frametitle{Newton inexact: preuve}
@@ -1187,34 +1340,6 @@ C'est une borne de type R: elle porte sur la réduction depuis $x_0$, pas sur ch
 \end{frame}
 
 \begin{frame}
-\frametitle{Plus forte pente et gradient conjugué}
-
-Nombre d'itérations suffisant, selon les bornes, pour réduire $\| e_k \|_B$ d'un facteur $10^{-6}$:
-\begin{center}
-\begin{tabular}{r|c|r|c|r}
- & \multicolumn{2}{c|}{Plus forte pente} & \multicolumn{2}{c}{Gradient conjugué} \\
-$\kappa$ & $\frac{\kappa-1}{\kappa+1}$ & Itérations & $\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}$ & Itérations \\[1ex] \hline
-$10$ & $0.8182$ & 69 & $0.5195$ & 23 \\
-$100$ & $0.9802$ & 691 & $0.8182$ & 73 \\
-$1\,000$ & $0.9980$ & 6\,908 & $0.9387$ & 230 \\
-$10\,000$ & $0.9998$ & 69\,078 & $0.9802$ & 726
-\end{tabular}
-\end{center}
-
-\mbox{}
-
-\begin{itemize}
-\item
-$O(\kappa)$ itérations pour la plus forte pente, {\blue $O(\sqrt{\kappa})$} pour le gradient conjugué.
-\item
-Le coût par itération est du même ordre: un produit $B d$ et quelques produits scalaires.
-\item
-En arithmétique exacte, le gradient conjugué s'arrête aussi après au plus $n$ itérations.
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
 \frametitle{Le conditionnement ne dit pas tout}
 
 \begin{thm}[théorème 5.5, Nocedal \& Wright]
@@ -1305,52 +1430,8 @@ Voir Nocedal \& Wright, section 5.2.
 \end{frame}
 
 % ------------------------------------------------------------------------------
-% Comparaison
+% Tests d'arrêt et références
 % ------------------------------------------------------------------------------
-
-\begin{frame}
-\frametitle{Comparaison: fonction de Rosenbrock}
-
-\begin{columns}[T]
-\begin{column}{0.54\textwidth}
-\begin{center}
-\begin{tikzpicture}[x=0.158cm,y=0.345cm]
-\draw[gray!40] (0,-2) -- (40,-2) (0,-4) -- (40,-4) (0,-6) -- (40,-6) (0,-8) -- (40,-8) (0,-10) -- (40,-10);
-\draw[->] (0,-12.5) -- (42,-12.5);
-\draw[->] (0,-12.5) -- (0,1.2) node[right] {\scriptsize $\log_{10} \| e_k \|$};
-\foreach \y in {0,-2,-4,-6,-8,-10,-12} \draw (0,\y) -- (-0.5,\y) node[left] {\scriptsize $\y$};
-\foreach \x in {0,10,20,30,40} \draw (\x,-12.5) -- (\x,-12.7) node[below] {\scriptsize \x};
-\node at (20,-14.3) {\scriptsize $k$};
-\draw[red,thick,dashed] plot coordinates {(0,0.34) (2,0.31) (4,0.31) (6,0.31) (8,0.31) (10,0.30) (12,0.30) (14,0.30) (16,0.30) (18,0.30) (20,0.30) (22,0.30) (24,0.30) (26,0.30) (28,0.30) (30,0.30) (32,-1.00) (34,-1.01) (36,-1.01) (38,-1.01) (40,-1.01)};
-\draw[black,thick] plot coordinates {(0,0.34) (1,0.34) (2,0.29) (3,0.26) (4,0.23) (5,0.21) (6,0.19) (7,0.17) (8,0.13) (9,0.09) (10,0.03) (11,-0.03) (12,-0.16) (13,-0.23) (14,-0.38) (15,-0.53) (16,-0.88) (17,-1.15) (18,-2.04) (19,-2.93) (20,-5.56) (21,-9.87)};
-\draw[blue,thick] plot coordinates {(0,0.34) (1,0.30) (2,0.26) (3,0.26) (4,0.23) (5,0.22) (6,0.21) (7,0.21) (8,0.20) (9,0.18) (10,0.16) (11,0.13) (12,0.10) (13,0.05) (14,0.06) (15,0.04) (16,-0.01) (17,-0.00) (18,-0.03) (19,-0.14) (20,-0.12) (21,-0.18) (22,-0.29) (23,-0.31) (24,-0.47) (25,-0.61) (26,-0.78) (27,-1.08) (28,-1.11) (29,-1.44) (30,-2.29) (31,-2.81) (32,-4.61) (33,-6.10) (34,-7.96) (35,-11.93)};
-\node[left] at (20.3,-8) {\scriptsize Newton};
-\node[blue,left] at (33.5,-8.8) {\scriptsize BFGS};
-\node[red,left] at (41,0.9) {\scriptsize plus forte pente};
-\end{tikzpicture}
-\end{center}
-\end{column}
-\begin{column}{0.44\textwidth}
-Wolfe, $\beta_1 = 10^{-4}$, $\beta_2 = 0.9$, $\alpha_{\mbox{\scriptsize init}} = 1$.
-
-\mbox{}
-
-Itérations pour $\| e_k \| \leq 10^{-5}$:
-\begin{center}
-\begin{tabular}{l|r}
-Plus forte pente & 11\,162 \\
-BFGS & 33 \\
-Newton & 20
-\end{tabular}
-\end{center}
-
-$\kappa(H_*) \approx 2508$, donc $\frac{\kappa-1}{\kappa+1} \approx 0.9992$: c'est aussi la réduction moyenne observée à la fin de la plus forte pente.
-\end{column}
-\end{columns}
-
-{\red La convergence rapide n'apparaît qu'à la fin}: les taux sont locaux.
-
-\end{frame}
 
 \begin{frame}
 \frametitle{Taux de convergence et tests d'arrêt}
@@ -1376,35 +1457,6 @@ Avec $r = 0.9992$, l'erreur peut valoir {\red plus de mille fois} le déplacemen
 
 Un petit pas ne signifie donc pas que l'on est proche de la solution.
 Le test sur $\| g_k \|$ est préférable, mais il dépend aussi de la courbure: $\| e_k \| \leq \| g_k \| / m$, où $m$ est la plus petite courbure autour de $x^*$.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Synthèse}
-
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{l|l|l|l}
-Méthode & Taux local & Hypothèses & Coût par itération \\ \hline
-\rule{0pt}{3ex}Plus forte pente & linéaire, $\frac{\kappa-1}{\kappa+1}$ & $H_* \succ 0$, pas exact & $g_k$, et $O(n)$ \\[0.8ex]
-Gradient conjugué & $2 \left( \frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1} \right)^k$ (type R) & $f$ quadratique, $B \succ 0$ & un produit $B d$, et $O(n)$ \\[1ex]
-BFGS & superlinéaire & $H_* \succ 0$, $H$ lipschitzienne & $g_k$, et $O(n^2)$ \\
- & & et $\sum_k \| e_k \| < \infty$ & \\[0.8ex]
-Newton inexact & linéaire si $\eta_k \leq \eta < 1$ & $H_* \succ 0$, $\alpha_k = 1$ & $g_k$, produits $H_k v$ \\
- & superlinéaire si $\eta_k \rightarrow 0$ & & \\
- & quadratique si $\eta_k = O(\| g_k \|)$ & et $H$ lipschitzienne & \\[0.8ex]
-Newton & superlinéaire & $H_*$ inversible, $\alpha_k = 1$ & $g_k$, $H_k$, et $O(n^3)$ \\
- & quadratique & et $H$ lipschitzienne & \\
-\end{tabular}
-\end{center}
-
-\begin{itemize}
-\item
-Le meilleur taux ne donne pas toujours la méthode la plus rapide: il faut aussi compter le {\blue coût par itération}.
-\item
-Une mauvaise globalisation peut détruire le taux: pas unitaire refusé, région de confiance active, matrice hessienne modifiée sans nécessité.
-\end{itemize}
 
 \end{frame}
 

@@ -641,280 +641,8 @@ La direction $(\Delta x, \Delta \lambda)$ calculée, comment déterminer la long
 
 \mbox{}
 
-On se limite souvent aux contraintes d'égalité linéaires ($Ax = b$).
-Nous allons illustrer les idées principales en programmation linéaire.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Programmation linéaire}
-% Voir http://www.diku.dk/OLD/undervisning/2007-2008/2007-2008_b2_opt/primal-dual-lo.pdf
-
-Considérons le problème
-\begin{align*}
-\min_x\ & c^Tx \\
-\mbox{s.c. } & Ax = b \Leftrightarrow b-Ax = 0\\
-& x \geq 0.
-\end{align*}
-
-\mbox{}
-
-Conditions KKT:
-\begin{align*}
-c-A^Ty-s &= 0 \\
-Ax &= b \\
-x_is_i &= 0, \ i =1,\ldots,n \\
-x, s &\geq 0
-\end{align*}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Programmation linéaire}
-
-La première condition (annulation du gradient du lagrangien) correspond aux contraintes duales, en notant que $s$ peut s'interpréter comme un vecteur de variables d'écart:
-$$
-A^Ty \leq c
-$$
-La dernière condition condition correspond aux contraintes de complémentarité et rendent difficile la résolution directe du système KKT.
-
-\mbox{}
-
-On peut les relâcher en prenant
-$$
-x_is_i = \mu, \ i =1,\ldots,n
-$$
-avec $\mu > 0$, ce que nous pouvons réécrire comme
-$$
-Xs = \mu e
-$$
-où $X = diag(x)$, $e = \begin{pmatrix} 1 & 1 & \ldots & 1 \end{pmatrix}^T$.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Conditions d'optimalité}
-
-Les conditions d'optimalité deviennent
-\begin{align*}
-A^Ty + s &= c \\
-Ax &= b \\
-Xs &= \mu e \\
-x, s &\geq 0
-\end{align*}
-Comme précédemment, on considère la réalisation en utilisant la méthode de Newton (en ignorant pour le moment les contraintes de non-négativité).
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Conditions d'optimalité: système non-linéaire}
-
-Définissons
-$$
-F_{\gamma} (x,y,s) =
-\begin{pmatrix}
-Ax-b \\
-A^Ty + s - c \\
-Xs - \gamma \rho e
-\end{pmatrix},
-\quad
-\mu := \gamma \rho = \gamma x^Ts/n
-$$
-$\gamma \geq 0$ est un paramètre à choisir.
-
-\mbox{}
-
-Étant donné $(x^0, s^0)$, une étape de la méthode de Newton appliquée à
-$$
-F_{\gamma} (x,y,s) = 0,\ x,s\geq 0
-$$
-est donnée par
-$$
-D F_{\gamma} (x^0,y^0,s^0)
-\begin{pmatrix}
-\Delta x \\ \Delta y \\ \Delta s
-\end{pmatrix}
-= - F_{\gamma} (x^0,y^0,s^0),
-$$
-où $DF_{\gamma}$ est la matrice jacobienne de $F_{\gamma}$ par rapport à $(x,y,s)$, $\mu$ étant fixé.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Conditions d'optimalité: système non-linéaire}
-
-Mise à jour:
-$$
-\begin{pmatrix} x^1 \\ y^1 \\ s^1 \end{pmatrix}
-=
-\begin{pmatrix} x^0 \\ y^0 \\ s^0 \end{pmatrix}
-+\alpha
-\begin{pmatrix}
-\Delta x \\ \Delta y \\ \Delta s
-\end{pmatrix}
-$$
-$\alpha \in (0,1]$ est la longueur de pas.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Algorithme primal-dual}
-
-\begin{description}
-\item[Étape 1.]
-Choisir $(x^0, y^0, s^0)$ tels que $x^0, s^0 > 0$. Poser $k = 0$.
-\item[Étape 2.]
-Choisir $\gamma$, $\theta \in (0,1)$, $\epsilon > 0$.
-\item[Étape 3.]
-Tant que
-$$
-\max \{ \| Ax^k - b \|, \| A^Ty^k + s^k - c \|, (x^k)^Ts^k \} \geq \epsilon,
-$$
-répéter la mise à jour de la solution, et prendre $k := k+1$.
-\end{description}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Mise à jour de la solution}
-
-\begin{enumerate}
-	\item $\mu^k := ((x^k)^Ts^k)/n$
-	\item Résoudre
-	\begin{align*}
-	A\Delta x & = -(Ax^k-b) \\
-	A^T\Delta y + \Delta s &= -(A^Ty^k+s^k-c) \\
-	S^k \Delta x +X^k\Delta s &= -X^ks^k + \gamma \mu^k e
-	\end{align*}
-	\item
-	Calculer
-	$$
-	\alpha^k := \theta \max_{\alpha} \{ x^k+\alpha \Delta x \geq 0 , s^k + \alpha \Delta s \geq 0, \theta \alpha \leq 1 \}
-	$$
-	\item Poser
-$$
-\begin{pmatrix} x^{k+1} \\ y^{k+1} \\ s^{k+1} \end{pmatrix}
-=
-\begin{pmatrix} x^k \\ y^k \\ s^k \end{pmatrix}
-+\alpha
-\begin{pmatrix}
-\Delta x \\ \Delta y \\ \Delta s
-\end{pmatrix}
-$$
-	\end{enumerate}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Progression}
-
-Observons que
-$$
-\begin{pmatrix}
-Ax^1 - b \\ A^Ty^1 + s^1 - c
-\end{pmatrix}
-=
-(1 - \alpha)
-\begin{pmatrix}
-Ax^0 - b \\ A^Ty^0 + s^0 - c
-\end{pmatrix}
-$$
-et
-$$
-(x^1)^T s^1 = (1-(1-\gamma)\alpha)(x^0)^Ts^0+\alpha^2\Delta_x \Delta_s
-$$
-
-\mbox{}
-
-En prenant $\alpha > 0$ et $\gamma \in [0,1)$
-\begin{itemize}
-	\item les résidus sont réduits
-	\item $(x^1)^Ts^1 < (x^0)^Ts^0$ pour $\alpha$ suffisamment petit
-	\item difficulté: peu de contrôle sur $\Delta_x \Delta_s$
-	\item toujours intérieur: $x, s > 0$
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Notes}
-
-\begin{itemize}
-	\item algorithme simple
-	\item peu d'itérations, mais chaque itération peut être coûteuse
-	\item l'analyse de convergence théorique est complexe
-\end{itemize}
-
-\mbox{}
-
-L'algorithme a subi de nombreux raffinements.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Chemin central en programmation linéaire}
-
-\begin{columns}
-\begin{column}{0.55\textwidth}
-\begin{tikzpicture}[scale=0.9]
-  % Polytope feasible (quadrilatère)
-  \coordinate (A) at (0.3, 0.3);
-  \coordinate (B) at (3.8, 0.3);
-  \coordinate (C) at (3.0, 2.8);
-  \coordinate (D) at (0.3, 2.2);
-  \fill[green!12] (A) -- (B) -- (C) -- (D) -- cycle;
-  \draw[green!60!black, thick] (A) -- (B) -- (C) -- (D) -- cycle;
-  % Sommets
-  \foreach \p in {A,B,C,D}{
-    \fill[green!50!black] (\p) circle (2pt);
-  }
-  % Sommet optimal B — en retrait (non atteint par le chemin)
-  % Face optimale : arête B-C mise en évidence
-  \draw[red!80!black, very thick] (B) -- (C);
-  \node[red!80!black, anchor=west, font=\small] at (4.0, 1.55) {face optimale};
-  % Centre analytique de la face optimale (milieu de BC)
-  \coordinate (Fopt) at ($(B)!0.5!(C)$);
-  \fill[red!90!black] (Fopt) circle (3pt)
-    node[above right=2pt, font=\small] {$x^*_{\mathrm{ca}}$};
-  % Courbes de niveau de c^Tx (droites parallèles à la face optimale BC)
-  \foreach \s in {1.1, 1.8, 2.5, 3.2}{
-    \draw[blue!30, thin] (\s, 0.1) -- (\s-0.928, 3.0);
-  }
-  \node[blue!60] at (1.5, 3.2) {\small niveaux de $c^Tx$};
-  % Chemin central — converge vers le centre analytique de la face
-  \draw[red!80!black, very thick,
-    postaction={decorate,
-      decoration={markings,
-        mark=at position 0.3 with {\arrow{Stealth}},
-        mark=at position 0.65 with {\arrow{Stealth}}
-      }}]
-    (1.5, 1.5) .. controls (2.2,1.3) and (3.1,1.4) .. ($(B)!0.5!(C)$);
-  % Points sur le chemin
-  \fill[red!80!black] (1.5,1.5) circle (2pt)
-    node[above left] {\small $x(\mu_0)$};
-  \fill[red!80!black] (2.3,1.2) circle (1.5pt);
-  \fill[red!80!black] (3.0,1.35) circle (1.5pt);
-  % Axes
-  \draw[->] (-0.1,0) -- (4.5,0) node[right] {\small $x_1$};
-  \draw[->] (0,-0.1) -- (0,3.5) node[above] {\small $x_2$};
-  % Label
-  \node[green!60!black] at (0.9,2.7) {\small $\cX$};
-\end{tikzpicture}
-\end{column}
-\begin{column}{0.42\textwidth}
-\small
-\begin{itemize}
-  \item Le chemin central relie le \textbf{centre analytique} de $\cX$ ($\mu$ grand) au \textbf{centre analytique de la face optimale} ($\mu \to 0$)
-  \item[]
-  \item À chaque $\mu$, $x(\mu)$ est le minimiseur de
-  $$
-  c^Tx - \mu \sum_i \log x_i
-  $$
-  \item[]
-  \item Le chemin reste strictement à l'intérieur du polytope
-\end{itemize}
-\end{column}
-\end{columns}
+Nous répondons à ces questions pour un programme non linéaire général.
+Les compléments traitent de la même façon le cas plus simple de la \textcolor{blue}{programmation linéaire}, où les contraintes d'égalité sont $Ax = b$.
 
 \end{frame}
 
@@ -1328,6 +1056,300 @@ avec
 $$
 \xi_k = \frac{\min_i (s_k)_i(z_k)_i}{s_k^Tz_k/m}.
 $$
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Compléments: pages non présentées au cours
+% ------------------------------------------------------------------------------
+
+\appendix
+
+\begin{frame}
+\frametitle{Compléments}
+
+\mbox{}
+
+\begin{center}
+{\Large Points intérieurs en programmation linéaire}
+
+\bigskip
+\bigskip
+
+Ces pages ne sont pas présentées au cours. Elles sont à lire.
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Programmation linéaire}
+% Voir http://www.diku.dk/OLD/undervisning/2007-2008/2007-2008_b2_opt/primal-dual-lo.pdf
+
+Considérons le problème
+\begin{align*}
+\min_x\ & c^Tx \\
+\mbox{s.c. } & Ax = b \Leftrightarrow b-Ax = 0\\
+& x \geq 0.
+\end{align*}
+
+\mbox{}
+
+Conditions KKT:
+\begin{align*}
+c-A^Ty-s &= 0 \\
+Ax &= b \\
+x_is_i &= 0, \ i =1,\ldots,n \\
+x, s &\geq 0
+\end{align*}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Programmation linéaire}
+
+La première condition (annulation du gradient du lagrangien) correspond aux contraintes duales, en notant que $s$ peut s'interpréter comme un vecteur de variables d'écart:
+$$
+A^Ty \leq c
+$$
+La troisième condition correspond aux contraintes de complémentarité et rend difficile la résolution directe du système KKT.
+
+\mbox{}
+
+On peut les relâcher en prenant
+$$
+x_is_i = \mu, \ i =1,\ldots,n
+$$
+avec $\mu > 0$, ce que nous pouvons réécrire comme
+$$
+Xs = \mu e
+$$
+où $X = diag(x)$, $e = \begin{pmatrix} 1 & 1 & \ldots & 1 \end{pmatrix}^T$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conditions d'optimalité}
+
+Les conditions d'optimalité deviennent
+\begin{align*}
+A^Ty + s &= c \\
+Ax &= b \\
+Xs &= \mu e \\
+x, s &\geq 0
+\end{align*}
+Comme précédemment, on considère la réalisation en utilisant la méthode de Newton (en ignorant pour le moment les contraintes de non-négativité).
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conditions d'optimalité: système non-linéaire}
+
+Définissons
+$$
+F_{\gamma} (x,y,s) =
+\begin{pmatrix}
+Ax-b \\
+A^Ty + s - c \\
+Xs - \gamma \rho e
+\end{pmatrix},
+\quad
+\mu := \gamma \rho = \gamma x^Ts/n
+$$
+$\gamma \geq 0$ est un paramètre à choisir.
+
+\mbox{}
+
+Étant donné $(x^0, s^0)$, une étape de la méthode de Newton appliquée à
+$$
+F_{\gamma} (x,y,s) = 0,\ x,s\geq 0
+$$
+est donnée par
+$$
+D F_{\gamma} (x^0,y^0,s^0)
+\begin{pmatrix}
+\Delta x \\ \Delta y \\ \Delta s
+\end{pmatrix}
+= - F_{\gamma} (x^0,y^0,s^0),
+$$
+où $DF_{\gamma}$ est la matrice jacobienne de $F_{\gamma}$ par rapport à $(x,y,s)$, $\mu$ étant fixé.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conditions d'optimalité: système non-linéaire}
+
+Mise à jour:
+$$
+\begin{pmatrix} x^1 \\ y^1 \\ s^1 \end{pmatrix}
+=
+\begin{pmatrix} x^0 \\ y^0 \\ s^0 \end{pmatrix}
++\alpha
+\begin{pmatrix}
+\Delta x \\ \Delta y \\ \Delta s
+\end{pmatrix}
+$$
+$\alpha \in (0,1]$ est la longueur de pas.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Algorithme primal-dual}
+
+\begin{description}
+\item[Étape 1.]
+Choisir $(x^0, y^0, s^0)$ tels que $x^0, s^0 > 0$. Poser $k = 0$.
+\item[Étape 2.]
+Choisir $\gamma$, $\theta \in (0,1)$, $\epsilon > 0$.
+\item[Étape 3.]
+Tant que
+$$
+\max \{ \| Ax^k - b \|, \| A^Ty^k + s^k - c \|, (x^k)^Ts^k \} \geq \epsilon,
+$$
+répéter la mise à jour de la solution, et prendre $k := k+1$.
+\end{description}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Mise à jour de la solution}
+
+\begin{enumerate}
+	\item $\mu^k := ((x^k)^Ts^k)/n$
+	\item Résoudre
+	\begin{align*}
+	A\Delta x & = -(Ax^k-b) \\
+	A^T\Delta y + \Delta s &= -(A^Ty^k+s^k-c) \\
+	S^k \Delta x +X^k\Delta s &= -X^ks^k + \gamma \mu^k e
+	\end{align*}
+	\item
+	Calculer
+	$$
+	\alpha^k := \theta \max_{\alpha} \{ x^k+\alpha \Delta x \geq 0 , s^k + \alpha \Delta s \geq 0, \theta \alpha \leq 1 \}
+	$$
+	\item Poser
+$$
+\begin{pmatrix} x^{k+1} \\ y^{k+1} \\ s^{k+1} \end{pmatrix}
+=
+\begin{pmatrix} x^k \\ y^k \\ s^k \end{pmatrix}
++\alpha
+\begin{pmatrix}
+\Delta x \\ \Delta y \\ \Delta s
+\end{pmatrix}
+$$
+	\end{enumerate}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Progression}
+
+Observons que
+$$
+\begin{pmatrix}
+Ax^1 - b \\ A^Ty^1 + s^1 - c
+\end{pmatrix}
+=
+(1 - \alpha)
+\begin{pmatrix}
+Ax^0 - b \\ A^Ty^0 + s^0 - c
+\end{pmatrix}
+$$
+et
+$$
+(x^1)^T s^1 = (1-(1-\gamma)\alpha)(x^0)^Ts^0+\alpha^2\Delta_x \Delta_s
+$$
+
+\mbox{}
+
+En prenant $\alpha > 0$ et $\gamma \in [0,1)$
+\begin{itemize}
+	\item les résidus sont réduits
+	\item $(x^1)^Ts^1 < (x^0)^Ts^0$ pour $\alpha$ suffisamment petit
+	\item difficulté: peu de contrôle sur $\Delta_x \Delta_s$
+	\item toujours intérieur: $x, s > 0$
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Notes}
+
+\begin{itemize}
+	\item algorithme simple
+	\item peu d'itérations, mais chaque itération peut être coûteuse
+	\item l'analyse de convergence théorique est complexe
+\end{itemize}
+
+\mbox{}
+
+L'algorithme a subi de nombreux raffinements.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Chemin central en programmation linéaire}
+
+\begin{columns}
+\begin{column}{0.55\textwidth}
+\begin{tikzpicture}[scale=0.9]
+  % Polytope feasible (quadrilatère)
+  \coordinate (A) at (0.3, 0.3);
+  \coordinate (B) at (3.8, 0.3);
+  \coordinate (C) at (3.0, 2.8);
+  \coordinate (D) at (0.3, 2.2);
+  \fill[green!12] (A) -- (B) -- (C) -- (D) -- cycle;
+  \draw[green!60!black, thick] (A) -- (B) -- (C) -- (D) -- cycle;
+  % Sommets
+  \foreach \p in {A,B,C,D}{
+    \fill[green!50!black] (\p) circle (2pt);
+  }
+  % Sommet optimal B — en retrait (non atteint par le chemin)
+  % Face optimale : arête B-C mise en évidence
+  \draw[red!80!black, very thick] (B) -- (C);
+  \node[red!80!black, anchor=west, font=\small] at (4.0, 1.55) {face optimale};
+  % Centre analytique de la face optimale (milieu de BC)
+  \coordinate (Fopt) at ($(B)!0.5!(C)$);
+  \fill[red!90!black] (Fopt) circle (3pt)
+    node[above right=2pt, font=\small] {$x^*_{\mathrm{ca}}$};
+  % Courbes de niveau de c^Tx (droites parallèles à la face optimale BC)
+  \foreach \s in {1.1, 1.8, 2.5, 3.2}{
+    \draw[blue!30, thin] (\s, 0.1) -- (\s-0.928, 3.0);
+  }
+  \node[blue!60] at (1.5, 3.2) {\small niveaux de $c^Tx$};
+  % Chemin central — converge vers le centre analytique de la face
+  \draw[red!80!black, very thick,
+    postaction={decorate,
+      decoration={markings,
+        mark=at position 0.3 with {\arrow{Stealth}},
+        mark=at position 0.65 with {\arrow{Stealth}}
+      }}]
+    (1.5, 1.5) .. controls (2.2,1.3) and (3.1,1.4) .. ($(B)!0.5!(C)$);
+  % Points sur le chemin
+  \fill[red!80!black] (1.5,1.5) circle (2pt)
+    node[above left] {\small $x(\mu_0)$};
+  \fill[red!80!black] (2.3,1.2) circle (1.5pt);
+  \fill[red!80!black] (3.0,1.35) circle (1.5pt);
+  % Axes
+  \draw[->] (-0.1,0) -- (4.5,0) node[right] {\small $x_1$};
+  \draw[->] (0,-0.1) -- (0,3.5) node[above] {\small $x_2$};
+  % Label
+  \node[green!60!black] at (0.9,2.7) {\small $\cX$};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.42\textwidth}
+\small
+\begin{itemize}
+  \item Le chemin central relie le \textbf{centre analytique} de $\cX$ ($\mu$ grand) au \textbf{centre analytique de la face optimale} ($\mu \to 0$)
+  \item[]
+  \item À chaque $\mu$, $x(\mu)$ est le minimiseur de
+  $$
+  c^Tx - \mu \sum_i \log x_i
+  $$
+  \item[]
+  \item Le chemin reste strictement à l'intérieur du polytope
+\end{itemize}
+\end{column}
+\end{columns}
+
 \end{frame}
 
 \end{document}

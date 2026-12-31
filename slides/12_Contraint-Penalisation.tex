@@ -230,7 +230,6 @@ $$
 
 \end{frame}
 
-% ---------- frame 1a : référence aux cônes, spécialisation ----------
 \begin{frame}
 \frametitle{Mauvais conditionnement: cônes tangent et normal}
 
@@ -331,7 +330,6 @@ Les $m = \dim N_{\cX}(x^*)$ valeurs propres divergent en $O(1/\mu)$; les $n-m = 
 
 \end{frame}
 
-% ---------- frame 2/3 : exemple numérique ----------
 \begin{frame}
 \frametitle{Mauvais conditionnement: exemple numérique}
 
@@ -395,7 +393,6 @@ $\kappa \sim 2/\mu \rightarrow \infty$: Newton s'écrase dans $N_{\cX}$.
 
 \end{frame}
 
-% ---------- frame 3/3 : conséquence pour Newton ----------
 \begin{frame}
 \frametitle{Mauvais conditionnement: conséquence pour Newton}
 
@@ -828,40 +825,148 @@ $\|g\|_2^2$: \textbf{lisse} en $g=0$, dérivée nulle. La pénalité ne contribu
 \frametitle{Exactitude de la pénalité $\ell_1$: énoncé}
 
 \begin{thm}[Pénalité exacte $\ell_1$]
-Considérons le problème
-\begin{align*}
-\min_{x \in \RR^n}\ & f(x) \\
-\mbox{t.q. } & g_i(x) = 0,\ i \in \cE, \quad g_i(x) \leq 0,\ i \in \cI,
-\end{align*}
-et la fonction de pénalité $\ell_1$
+Soit $x^*$ un minimiseur local de
 $$
-\Phi(x, \mu) = f(x) + \frac{1}{\mu} \sum_{i \in \cE} | g_i(x) | + \frac{1}{\mu} \sum_{i \in \cI} [ g_i(x) ]^+.
+\min_{x \in \RR^n}\ f(x) \quad \mbox{t.q. } g_i(x) = 0,\ i \in \cE, \quad g_i(x) \leq 0,\ i \in \cI,
 $$
+satisfaisant les conditions KKT avec des multiplicateurs $y^* \ne 0$, la LICQ et les conditions suffisantes du second ordre. Posons
+$$
+\mu^* = \frac{1}{\| y^* \|_{\infty}}.
+$$
+Alors, pour tout $0 < \mu < \mu^*$, $x^*$ est un minimiseur local strict de la pénalité $\ell_1$, $\Phi(\cdot, \mu)$.
 \end{thm}
+
+\begin{itemize}
+\item
+Une {\blue seule valeur} de $\mu$, assez petite, suffit: il n'est plus nécessaire que $\mu \rightarrow 0$.
+\item
+Plus les multiplicateurs sont grands, plus le poids $1/\mu$ doit l'être.
+{\red Mais $y^*$ est inconnu}: on réduit $\mu$ tant que les contraintes sont violées.
+\end{itemize}
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Exactitude de la pénalité $\ell_1$: énoncé (suite)}
+\frametitle{Exactitude de la pénalité $\ell_1$: idée de la preuve}
 
-\begin{thm}[Pénalité exacte $\ell_1$ -- suite]
-Supposons que $x^*$ est un minimiseur local satisfaisant les conditions KKT avec des multiplicateurs $y^*$, que la LICQ est satisfaite en $x^*$, et que les conditions suffisantes du second ordre sont vérifiées.
+Avec des contraintes d'égalité seulement, comparons $\Phi(x^*+td, \mu)$ à $\Phi(x^*, \mu)$ pour $\| d \| = 1$ et $t > 0$ petit.
+
+\begin{itemize}
+\item
+{\blue Si $J(x^*) d \ne 0$}, on s'éloigne des contraintes, et la pénalité agit à l'ordre $t$.
+Comme $\nabla f(x^*) = - J(x^*)^T y^*$,
+$$
+\Phi(x^*+td, \mu) - \Phi(x^*, \mu) \geq t \sum_{i \in \cE} \left( \frac{1}{\mu} - |y_i^*| \right) | \nabla g_i(x^*)^T d | + O(t^2) > 0.
+$$
+\item
+{\blue Si $J(x^*) d = 0$}, les termes d'ordre $t$ s'annulent. À l'ordre $t^2$, la courbure positive du lagrangien, $d^T \nabla^2_{xx} L(x^*, y^*)\, d > 0$, donne encore une augmentation.
+\end{itemize}
+
+Il reste à obtenir un voisinage de $x^*$ qui convienne à toutes les directions à la fois.
+{\blue La preuve complète est dans les compléments.}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Exactitude de la pénalité $\ell_1$: cas avec inégalités}
+
+Le résultat s'étend au problème avec contraintes d'égalité et d'inégalité. Rappelons que
+$$
+\Phi(x, \mu) = f(x) + \frac{1}{\mu} \sum_{i \in \cE} | g_i(x) | + \frac{1}{\mu} \sum_{i \in \cI} [ g_i(x) ]^+.
+$$
 
 \mbox{}
 
-Alors il existe $\mu^* > 0$ tel que pour tout $0 < \mu < \mu^*$, $x^*$ est un minimiseur local strict de $\Phi(\cdot, \mu)$.
-\end{thm}
+Si $x^*$ est un point KKT avec multiplicateurs $y_i^*$ ($i \in \cE$) et $y_i^* \geq 0$ ($i \in \cI$), sous LICQ et conditions suffisantes du second ordre, la preuve s'adapte:
+
+\begin{itemize}
+\item 
+Pour les contraintes actives $i \in \cA(x^*) = \{i \in \cI : g_i(x^*) = 0\}$, le raisonnement est analogue avec $[g_i(x^*+td)]^+$ au lieu de $|g_i(x^*+td)|$.
+\item
+Pour les contraintes inactives $i \in \cI \setminus \cA(x^*)$, $g_i(x^*) < 0$ et par continuité $[g_i(x^*+td)]^+ = 0$ pour $t$ petit: elles ne contribuent pas.
+\end{itemize}
 
 \mbox{}
 
-Nous allons prouver ce résultat dans le cas de contraintes d'égalité uniquement; l'extension aux inégalités sera discutée séparément.
+Le seuil critique devient $\mu^* = 1/\max\left\{ \max_{i \in \cE}|y_i^*|,\, \max_{i \in \cA(x^*)} y_i^* \right\}$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Inexactitude de la pénalité quadratique}
+
+À titre de comparaison, montrons que la pénalité quadratique est \textbf{inexacte}.
+
+\mbox{}
+
+Considérons $\min\, x$ s.c.\ $x = 1$, de solution $x^* = 1$.
+
+\mbox{}
+
+La pénalité quadratique est $\Phi_\mu(x) = x + \frac{1}{2\mu}(x-1)^2$.
+
+\mbox{}
+
+La condition $\Phi_\mu'(x) = 0$ donne $1 + \frac{1}{\mu}(x-1) = 0$, soit $x_\mu = 1-\mu$.
+
+\mbox{}
+
+Pour tout $\mu > 0$, le minimiseur $x_\mu = 1 - \mu \neq 1 = x^*$.
+
+\mbox{}
+
+Le minimiseur de $\Phi_\mu$ ne coïncide jamais avec $x^*$: il n'existe pas de $\mu^* > 0$ fini pour lequel l'égalité soit atteinte. La pénalité quadratique ne peut qu'approcher la solution, sans l'atteindre pour un $\mu$ fixé.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Inexactitude de la pénalité quadratique (suite)}
+
+En revanche, la pénalité $\ell_1$ pour le même problème est $\Phi(x,\mu) = x + \frac{1}{\mu}|x-1|$.
+
+\mbox{}
+
+Pour $x > 1$: $\Phi'(x) = 1 + \frac{1}{\mu} > 0$ (croissante).
+
+Pour $x < 1$: $\Phi'(x) = 1 - \frac{1}{\mu}$.
+\begin{itemize}
+\item Si $\mu < 1$: $\Phi'(x) < 0$ pour $x < 1$, donc $\Phi$ est décroissante à gauche de $1$ et croissante à droite. $x^* = 1$ est bien le minimiseur.
+\item Si $\mu = 1$: $\Phi$ est constante à gauche de $1$. $x^* = 1$ est encore un minimiseur, mais non strict.
+\item Si $\mu > 1$: $\Phi'(x) > 0$ pour $x < 1$ aussi, donc $\Phi$ est strictement croissante partout et non bornée inférieurement.
+\end{itemize}
+
+\mbox{}
+
+Le seuil est $\mu^* = 1/|y^*| = 1$, en accord avec le théorème. Pour $\mu < 1$, la pénalité $\ell_1$ retrouve exactement $x^* = 1$.
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Compléments: pages non présentées au cours
+% ------------------------------------------------------------------------------
+
+\appendix
+
+\begin{frame}
+\frametitle{Compléments}
+
+\mbox{}
+
+\begin{center}
+{\Large Preuve de l'exactitude de la pénalité $\ell_1$}
+
+\bigskip
+\bigskip
+
+Ces pages ne sont pas présentées au cours. Elles sont à lire.
+\end{center}
 
 \end{frame}
 
 \begin{frame}
 \frametitle{Exactitude de la pénalité $\ell_1$: cadre de la preuve}
 
-Concentrons-nous sur le cas avec contraintes d'égalité uniquement ($\cI = \emptyset$):
+Nous démontrons le théorème avec contraintes d'égalité uniquement ($\cI = \emptyset$):
 $$
 \Phi(x, \mu) = f(x) + \frac{1}{\mu} \| g(x) \|_1 = f(x) + \frac{1}{\mu} \sum_{i \in \cE} |g_i(x)|.
 $$
@@ -989,10 +1094,6 @@ Ainsi, $\Phi(\cdot,\mu)$ croît strictement au départ de $x^*$ le long de chaqu
 Cela ne suffit pas pour conclure: le pas $t$ admissible dépend de $d$, et tend vers 0 quand $d$ s'approche de $\ker J(x^*)$ sans y appartenir.
 Il reste à obtenir un voisinage uniforme.
 
-\mbox{}
-
-{\blue Remarque:} Le seuil $\mu^* = 1/\|y^*\|_\infty$ montre que la pénalisation doit dépasser la norme des multiplicateurs. Plus les multiplicateurs sont grands, plus le poids de pénalité nécessaire est élevé.
-
 \end{frame}
 
 \begin{frame}
@@ -1018,80 +1119,6 @@ En divisant par $t_k^2$: $d^T \nabla^2_{xx}L(x^*,y^*)\, d \leq 0$, ce qui contre
 \end{itemize}
 
 Donc $x^*$ est un minimiseur local strict de $\Phi(\cdot, \mu)$. \qed
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Exactitude de la pénalité $\ell_1$: cas avec inégalités}
-
-Le résultat s'étend au problème avec contraintes d'égalité et d'inégalité. Rappelons que
-$$
-\Phi(x, \mu) = f(x) + \frac{1}{\mu} \sum_{i \in \cE} | g_i(x) | + \frac{1}{\mu} \sum_{i \in \cI} [ g_i(x) ]^+.
-$$
-
-\mbox{}
-
-Si $x^*$ est un point KKT avec multiplicateurs $y_i^*$ ($i \in \cE$) et $y_i^* \geq 0$ ($i \in \cI$), sous LICQ et conditions suffisantes du second ordre, la preuve s'adapte:
-
-\begin{itemize}
-\item 
-Pour les contraintes actives $i \in \cA(x^*) = \{i \in \cI : g_i(x^*) = 0\}$, le raisonnement est analogue avec $[g_i(x^*+td)]^+$ au lieu de $|g_i(x^*+td)|$.
-\item
-Pour les contraintes inactives $i \in \cI \setminus \cA(x^*)$, $g_i(x^*) < 0$ et par continuité $[g_i(x^*+td)]^+ = 0$ pour $t$ petit: elles ne contribuent pas.
-\end{itemize}
-
-\mbox{}
-
-Le seuil critique devient $\mu^* = 1/\max\left\{ \max_{i \in \cE}|y_i^*|,\, \max_{i \in \cA(x^*)} y_i^* \right\}$.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Inexactitude de la pénalité quadratique}
-
-À titre de comparaison, montrons que la pénalité quadratique est \textbf{inexacte}.
-
-\mbox{}
-
-Considérons $\min\, x$ s.c.\ $x = 1$, de solution $x^* = 1$.
-
-\mbox{}
-
-La pénalité quadratique est $\Phi_\mu(x) = x + \frac{1}{2\mu}(x-1)^2$.
-
-\mbox{}
-
-La condition $\Phi_\mu'(x) = 0$ donne $1 + \frac{1}{\mu}(x-1) = 0$, soit $x_\mu = 1-\mu$.
-
-\mbox{}
-
-Pour tout $\mu > 0$, le minimiseur $x_\mu = 1 - \mu \neq 1 = x^*$.
-
-\mbox{}
-
-Le minimiseur de $\Phi_\mu$ ne coïncide jamais avec $x^*$: il n'existe pas de $\mu^* > 0$ fini pour lequel l'égalité soit atteinte. La pénalité quadratique ne peut qu'approcher la solution, sans l'atteindre pour un $\mu$ fixé.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Inexactitude de la pénalité quadratique (suite)}
-
-En revanche, la pénalité $\ell_1$ pour le même problème est $\Phi(x,\mu) = x + \frac{1}{\mu}|x-1|$.
-
-\mbox{}
-
-Pour $x > 1$: $\Phi'(x) = 1 + \frac{1}{\mu} > 0$ (croissante).
-
-Pour $x < 1$: $\Phi'(x) = 1 - \frac{1}{\mu}$.
-\begin{itemize}
-\item Si $\mu < 1$: $\Phi'(x) < 0$ pour $x < 1$, donc $\Phi$ est décroissante à gauche de $1$ et croissante à droite. $x^* = 1$ est bien le minimiseur.
-\item Si $\mu = 1$: $\Phi$ est constante à gauche de $1$. $x^* = 1$ est encore un minimiseur, mais non strict.
-\item Si $\mu > 1$: $\Phi'(x) > 0$ pour $x < 1$ aussi, donc $\Phi$ est strictement croissante partout et non bornée inférieurement.
-\end{itemize}
-
-\mbox{}
-
-Le seuil est $\mu^* = 1/|y^*| = 1$, en accord avec le théorème. Pour $\mu < 1$, la pénalité $\ell_1$ retrouve exactement $x^* = 1$.
 
 \end{frame}
 

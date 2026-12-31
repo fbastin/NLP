@@ -106,285 +106,55 @@ f(x^G) = f(x^D) & \Rightarrow x^* \in [x^G, x^D].
 \end{frame}
 
 \begin{frame}
-\frametitle{Méthode de Fibonacci}
-
-{\color{blue}Hypothèse}: $f(x)$ est unimodale.
-
-\mbox{}
-
-L’approche consiste
-\begin{itemize}
-\item 
-à choisir un certain nombre de points selon une stratégie basée sur les
-nombres de Fibonacci
-\item 
-à évaluer séquentiellement la valeur de la fonction à ces points
-\item 
-identifier un plus petit intervalle contenant le
-minimum local en se basant sur la propriété d’unimodalité de la
-fonction objectif
-\end{itemize}
-
-\mbox{}
-
-Étant données les valeurs de la fonction en deux points de l'intervalle,
-l'unimodalité permet d'identifier une partie de l'intervalle où le minimum
-ne peut se retrouver
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Principes}
-
-\begin{itemize}
-	\item 
-Choisir deux points $x_1$ et $x_2$ symétriques et à la même distance
-de chaque extrémité de l’intervalle $[a, b]$
-\item
-Choisir le prochain point symétriquement par
-rapport au point déjà dans l’intervalle résultant.
-\end{itemize}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Stratégie optimale de sélection des points d’évaluation}
-
-Notation:
-\begin{itemize}
-\item
-$d_0 = d_1 = b - a$: longueur de l'intervalle initial
-\item
-$d_k$: longueur de l'intervalle après avoir utilisé $k$ points d'évaluation
-\end{itemize}
-
-\mbox{}
-
-La suite $F_k$ des nombres de Fibonacci récursivement comme:
-\begin{align*}
-& F_0 = 1, \quad F_1 = 1 \\
-& F_n = F_{n-1} + F_{n-2},\ n \geq 2.
-\end{align*}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Fibonacci et nombre d'or}
-
-Nous avons
-$$
-\frac{F_{n+1}}{F_n} = \frac{F_n+F_{n-1}}{F_n} = 1 + \frac{F_{n-1}}{F_n}
-$$
-En supposant que
-$$
-\lim_{n \rightarrow \infty} \frac{F_{n+1}}{F_n} = \tau
-$$
-avec $\tau \in \RR$, nous obtenons en prenant la limite de part et d'autre de la première équation
-$$
-\tau = 1 + \frac{1}{\tau}
-$$
-donnant
-$$
-\tau^2 - \tau - 1 = 0.
-$$
-Cette dernière équation a comme racines
-$$
-\frac{1 \pm \sqrt{5}}{2}
-$$
-\end{frame}
-
-\begin{frame}
-\frametitle{Fibonacci et nombre d'or}
-
-Comme $F_j > 0$ pour tout $j \geq 1$, nous retenons la racine positive pour obtenir
-$$
-\lim_{n \rightarrow \infty} \frac{F_{n+1}}{F_n} = \tau = \frac{1+\sqrt{5}}{2}
-$$
-
-\mbox{}
-
-Il est aussi possible de montrer (formule de Binet) que
-$$
-F_n = \frac{1}{\sqrt{5}}\left(\tau^{n+1} - (1-\tau)^{n+1}\right)
-$$
-de sorte que
-$$
-\lim_{n \rightarrow \infty} \frac{F_{n+1}}{F_n} = \lim_{n \rightarrow \infty} \frac{\tau^{n+2}}{\tau^{n+1}} = \tau
-$$
-comme $(1-\tau)^n \rightarrow 0$ quand $n \rightarrow \infty$. Il n'est plus nécessaire ici de supposer en partant que la limite existe.
-
-\mbox{}
-
-Preuve de la formule de Binet: par récurrence (exercice!).
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Procédure de Fibonacci}
-
-Soit $N$, fixé, le nombre de fois ou l'on évaluera la fonction.
-
-\begin{enumerate}
-\item
-Initialisation: $x_{\min} = a$, $x_{\max} = b$, $d_1 = x_{\max}-x_{\min}$.
-\item 
-À chaque itération $k$, $x^G$ et $x^D$ sont choisis symétriques à une distance $\frac{F_{N-k-1}}{F_{N-k+1}}d_k$ de chacune des extrémités de l’intervalle $[a,b]$:
-\begin{align*}
-x^G &= x_{\min}+\frac{F_{N-k-1}}{F_{N-k+1}}d_k,\\
-x^D &= x_{\max}-\frac{F_{N-k-1}}{F_{N-k+1}}d_k= x_{\max}-\frac{F_{N-k+1}-F_{N-k}}{F_{N-k+1}}d_k \\
-& = x_{\max}-d_k+\frac{F_{N-k}}{F_{N-k+1}}d_k = x_{\min}+\frac{F_{N-k}}{F_{N-k+1}}d_k
-\end{align*}
-\end{enumerate}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Procédure}
-
-\begin{enumerate}[3]
-\item
-Une partie de l'intervalle est éliminée en se basant sur l’unimodalité de la fonction.
-Il en résulte un intervalle de longueur
-$$
-d_{k+1} = d_k-\frac{F_{N-k-1}}{F_{N-k+1}}d_k
-= \frac{F_{N-k+1} - F_{N-k-1}}{F_{N-k+1}}d_k = \frac{F_{N-k}}{F_{N-k+1}}d_k,
-$$
-la dernière égalité résultant de la définition des nombres de Fibonacci.
-
-Plus précisément,
-\begin{align*}
-f(x^G) < f(x^D) & \Rightarrow x_{\max} = x^D \\
-f(x^G) > f(x^D) & \Rightarrow x_{\min} = x^G
-\end{align*}
-\item
-$k := k+1$.
-Dans le cas particulier où $f(x^G) = f(x^D)$, on posera $x_{\min} = x^G$ et $x_{\max} = x^D$ et $k := k+2$.
-\end{enumerate}
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Calcul de $x^G$ et $x^D$}
-
-Calcul de $x^G_{k+1}$ et $x^D_{k+1}$.
-Supposons $f(x^G_k) < f(x^D_k)$ (le cas $f(x^G_k) > f(x^D_k)$ se traite de façon similaire).
-\begin{align*}
-x^D_{k+1}
-& = x_{\min, k+1} + \frac{F_{N-(k+1)}}{F_{N-(k+1)+1}}(x_{\max, k+1}-x_{\min, k+1}) \\
-& = x_{\min, k} + \frac{F_{N-k-1}}{F_{N-k}}(x^D_k-x_{\min, k}) \\
-& = x_{\min, k} + \frac{F_{N-k-1}}{F_{N-k}}\frac{F_{N-k}}{F_{N-k+1}}(x_{\max,k}-x_{\min, k}) \\
-& = x_{\min, k} + \frac{F_{N-k-1}}{F_{N-k+1}}(x_{\max, k}-x_{\min, k}) \\
-& = x^G_k.
-\end{align*}
-
-Par conséquent, seul $f(x^G_{k+1})$ doit être évaluée à l'itération $k+1$.
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Longeur d'intervalle}
-
-%\begin{enumerate}
-%\item
-%Le troisième point est choisi symétriquement par rapport au point déjà
-%dans l’intervalle résultant. Ceci engendre un intervalle de longueur
-%$d_3 = \frac{F_{N-2}}{F_N}d_2$.
-%\item
-%En général le point suivant est choisi symétriquement par rapport au
-%point déjà dans l'intervalle résultant. 
-%\end{enumerate}
-
-%\end{frame}
-
-Nous avons la propriété.
-$$
-d_k = \frac{F_{N-k+1}}{F_N}d_1,\ k = 1, 2,\ldots, N
-$$
-
-Celle peut être prouvée par récurrence.
-Elle est triviale pour $k = 1$:
-$$
-d_1 = \frac{F_N}{F_N}d_1 = d_1.
-$$
-Supposons à présent
-$$
-d_{k} = \frac{F_{N-k+1}}{F_N}d_1.
-$$
-Alors,
-$$
-d_{k+1} = \frac{F_{N-k}}{F_{N-k+1}}d_k = \frac{F_{N-k}}{F_{N-k+1}}\frac{F_{N-k+1}}{F_N}d_1
-= \frac{F_{N-k}}{F_N}d_1.
-$$
-
-\end{frame}
-
-\begin{frame}
-\frametitle{Note}
-
-L'algorithme place le dernier point $N$ au centre de l'intervalle, superposé au point s'y trouvant déjà.
-En effet, du résultat précédant, nous avons
-%puisqu'en utilisant cette stratégie de sélection des points d'évaluation, nous avons
-%$$
-%d_k = \frac{F_{N-k+1}}{F_N}d_1,\ k = 1, 2,\ldots, N
-%$$
-%il s'ensuit que
-\begin{align*}
-d_{N-1} &= \frac{F_{N-(N-1)+1}}{F_N}d_1 = \frac{F_2}{F_N}d_1 = \frac{2}{F_N}d_1, \\
-d_N &= \frac{F_{N-N+1}}{F_N}d_1 = \frac{F_1}{F_N}d_1 = \frac{1}{F_N}d_1 
-\end{align*}
-et donc
-$$
-d_N = \frac{d_{N-1}}{2}
-$$
-Pour remédier à cette situation, le dernier point est plutôt placé à une distance $\epsilon$ (à gauche ou à droite) de celui s'y trouvant déjà.
-\end{frame}
-
-\begin{frame}
-\frametitle{Convergence}
-
-Il est possible de démontrer que la longueur finale d'intervalle obtenue,
-\[
-d_N = \frac{1}{F_N}d_1 
-\]
-est la plus petit longueur d'intervalle qu’il est possible d’obtenir en utilisant
-une stratégie basée sur $N$ points d’évaluations.
-
-\mbox{}
-
-Ainsi, lorsque le nombre de points d'évaluation $N$ devient très grand
-pour tendre vers l’infini, la suite des valeurs
-$$
-\{ d_k \} \rightarrow 0
-$$
-plus rapidement qu’en utilisant toute autre stratégie
-
-\end{frame}
-
-\begin{frame}
 \frametitle{Méthode de la section dorée}
 
-Nom issu du nombre d'or $\tau = \frac{1+\sqrt{5}}{2} \approx 1.618\ldots$
+Soit $d = x_{\max} - x_{\min}$ la longueur de l'intervalle courant. Prenons deux points symétriques, avec $\frac{1}{2} < \rho < 1$:
+$$
+x^G = x_{\max} - \rho d, \qquad x^D = x_{\min} + \rho d.
+$$
+L'unimodalité permet de conserver un intervalle de longueur $\rho d$, qui contient déjà l'un des deux points.
 
 \mbox{}
 
-La méthode de la section dorée utilise la même stratégie que la méthode de
-Fibonacci pour selectionner les points d’évaluation, mais le nombre de
-points d’évaluation n'est pas fixé au départ.
+\textcolor{blue}{Idée}: choisir $\rho$ pour que ce point serve à l'itération suivante.
 
 \mbox{}
 
-Pour spécifier les deux premiers points, nous procédons comme dans la
-méthode de Fibonacci en les prenant symétriques à une distance $\frac{F_{N-1}}{F_N}d_1$
-de chaque extrémité en considérant que $N \rightarrow \infty$.
+Si nous gardons $[x_{\min}, x^D]$, $x^G$ doit y devenir le nouveau point de droite:
+$$
+x_{\min} + (1-\rho) d = x_{\min} + \rho (\rho d)
+\ \Rightarrow \ \rho^2 + \rho - 1 = 0
+\ \Rightarrow \ \rho = \frac{\sqrt{5}-1}{2} = \frac{1}{\tau} \approx 0.618,
+$$
+où $\tau = \frac{1+\sqrt{5}}{2} \approx 1.618$ est le \textcolor{blue}{nombre d'or}. L'autre cas est symétrique.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Section dorée: algorithme et convergence}
+
+Calculer $x^G$, $x^D$, $f(x^G)$ et $f(x^D)$. Tant que $x_{\max} - x_{\min} > \varepsilon$:
+\begin{itemize}
+\item
+si $f(x^G) < f(x^D)$, poser $x_{\max} = x^D$, puis $x^D = x^G$, et recalculer $x^G$;
+\item
+sinon, poser $x_{\min} = x^G$, puis $x^G = x^D$, et recalculer $x^D$.
+\end{itemize}
 
 \mbox{}
 
-Par conséquent les deux premiers points sont choisis symétriquement à
-une distance $\frac{1}{\tau}d_1$ de chaque extrémité:
-\begin{align*}
-x_G &= x_{\max} - \frac{1}{\tau} d_1 \\
-x_D &= x_{\min} + \frac{1}{\tau} d_1
-\end{align*}
+\textcolor{blue}{Une seule nouvelle évaluation de $f$ par itération.}
+Si $d_1 = b - a$, la longueur de l'intervalle après $N$ évaluations est
+$$
+d_N = \left( \frac{1}{\tau} \right)^{N-1} d_1.
+$$
+
+\begin{itemize}
+\item
+La convergence est linéaire: il faut environ 5 évaluations par chiffre exact.
+\item
+Si $N$ est fixé à l'avance, la \textcolor{blue}{méthode de Fibonacci} est optimale, avec $d_N = d_1 / F_N$ (voir les compléments). L'intervalle final de la section dorée n'est qu'environ 17~\% plus long.
+\end{itemize}
 
 \end{frame}
 
@@ -711,6 +481,305 @@ Convergence d'ordre 1, mais pas linéaire.
   = 0
 \end{align*}
 Convergence super-linéaire.
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Compléments: pages non présentées au cours
+% ------------------------------------------------------------------------------
+
+\appendix
+
+\begin{frame}
+\frametitle{Compléments}
+
+\mbox{}
+
+\begin{center}
+{\Large Méthode de Fibonacci}
+
+\bigskip
+\bigskip
+
+Ces pages ne sont pas présentées au cours. Elles sont à lire, ou à travailler en TP.
+\end{center}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Méthode de Fibonacci}
+
+{\color{blue}Hypothèse}: $f(x)$ est unimodale.
+
+\mbox{}
+
+L’approche consiste
+\begin{itemize}
+\item 
+à choisir un certain nombre de points selon une stratégie basée sur les
+nombres de Fibonacci
+\item 
+à évaluer séquentiellement la valeur de la fonction à ces points
+\item 
+identifier un plus petit intervalle contenant le
+minimum local en se basant sur la propriété d’unimodalité de la
+fonction objectif
+\end{itemize}
+
+\mbox{}
+
+Étant données les valeurs de la fonction en deux points de l'intervalle,
+l'unimodalité permet d'identifier une partie de l'intervalle où le minimum
+ne peut se retrouver
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Principes}
+
+\begin{itemize}
+	\item 
+Choisir deux points $x_1$ et $x_2$ symétriques et à la même distance
+de chaque extrémité de l’intervalle $[a, b]$
+\item
+Choisir le prochain point symétriquement par
+rapport au point déjà dans l’intervalle résultant.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Stratégie optimale de sélection des points d’évaluation}
+
+Notation:
+\begin{itemize}
+\item
+$d_0 = d_1 = b - a$: longueur de l'intervalle initial
+\item
+$d_k$: longueur de l'intervalle après avoir utilisé $k$ points d'évaluation
+\end{itemize}
+
+\mbox{}
+
+La suite $F_k$ des nombres de Fibonacci récursivement comme:
+\begin{align*}
+& F_0 = 1, \quad F_1 = 1 \\
+& F_n = F_{n-1} + F_{n-2},\ n \geq 2.
+\end{align*}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Fibonacci et nombre d'or}
+
+Nous avons
+$$
+\frac{F_{n+1}}{F_n} = \frac{F_n+F_{n-1}}{F_n} = 1 + \frac{F_{n-1}}{F_n}
+$$
+En supposant que
+$$
+\lim_{n \rightarrow \infty} \frac{F_{n+1}}{F_n} = \tau
+$$
+avec $\tau \in \RR$, nous obtenons en prenant la limite de part et d'autre de la première équation
+$$
+\tau = 1 + \frac{1}{\tau}
+$$
+donnant
+$$
+\tau^2 - \tau - 1 = 0.
+$$
+Cette dernière équation a comme racines
+$$
+\frac{1 \pm \sqrt{5}}{2}
+$$
+\end{frame}
+
+\begin{frame}
+\frametitle{Fibonacci et nombre d'or}
+
+Comme $F_j > 0$ pour tout $j \geq 1$, nous retenons la racine positive pour obtenir
+$$
+\lim_{n \rightarrow \infty} \frac{F_{n+1}}{F_n} = \tau = \frac{1+\sqrt{5}}{2}
+$$
+
+\mbox{}
+
+Il est aussi possible de montrer (formule de Binet) que
+$$
+F_n = \frac{1}{\sqrt{5}}\left(\tau^{n+1} - (1-\tau)^{n+1}\right)
+$$
+de sorte que
+$$
+\lim_{n \rightarrow \infty} \frac{F_{n+1}}{F_n} = \lim_{n \rightarrow \infty} \frac{\tau^{n+2}}{\tau^{n+1}} = \tau
+$$
+comme $(1-\tau)^n \rightarrow 0$ quand $n \rightarrow \infty$. Il n'est plus nécessaire ici de supposer en partant que la limite existe.
+
+\mbox{}
+
+Preuve de la formule de Binet: par récurrence (exercice!).
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Procédure de Fibonacci}
+
+Soit $N$, fixé, le nombre de fois ou l'on évaluera la fonction.
+
+\begin{enumerate}
+\item
+Initialisation: $x_{\min} = a$, $x_{\max} = b$, $d_1 = x_{\max}-x_{\min}$.
+\item 
+À chaque itération $k$, $x^G$ et $x^D$ sont choisis symétriques à une distance $\frac{F_{N-k-1}}{F_{N-k+1}}d_k$ de chacune des extrémités de l’intervalle $[a,b]$:
+\begin{align*}
+x^G &= x_{\min}+\frac{F_{N-k-1}}{F_{N-k+1}}d_k,\\
+x^D &= x_{\max}-\frac{F_{N-k-1}}{F_{N-k+1}}d_k= x_{\max}-\frac{F_{N-k+1}-F_{N-k}}{F_{N-k+1}}d_k \\
+& = x_{\max}-d_k+\frac{F_{N-k}}{F_{N-k+1}}d_k = x_{\min}+\frac{F_{N-k}}{F_{N-k+1}}d_k
+\end{align*}
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Procédure}
+
+\begin{enumerate}[3]
+\item
+Une partie de l'intervalle est éliminée en se basant sur l’unimodalité de la fonction.
+Il en résulte un intervalle de longueur
+$$
+d_{k+1} = d_k-\frac{F_{N-k-1}}{F_{N-k+1}}d_k
+= \frac{F_{N-k+1} - F_{N-k-1}}{F_{N-k+1}}d_k = \frac{F_{N-k}}{F_{N-k+1}}d_k,
+$$
+la dernière égalité résultant de la définition des nombres de Fibonacci.
+
+Plus précisément,
+\begin{align*}
+f(x^G) < f(x^D) & \Rightarrow x_{\max} = x^D \\
+f(x^G) > f(x^D) & \Rightarrow x_{\min} = x^G
+\end{align*}
+\item
+$k := k+1$.
+Dans le cas particulier où $f(x^G) = f(x^D)$, on posera $x_{\min} = x^G$ et $x_{\max} = x^D$ et $k := k+2$.
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Calcul de $x^G$ et $x^D$}
+
+Calcul de $x^G_{k+1}$ et $x^D_{k+1}$.
+Supposons $f(x^G_k) < f(x^D_k)$ (le cas $f(x^G_k) > f(x^D_k)$ se traite de façon similaire).
+\begin{align*}
+x^D_{k+1}
+& = x_{\min, k+1} + \frac{F_{N-(k+1)}}{F_{N-(k+1)+1}}(x_{\max, k+1}-x_{\min, k+1}) \\
+& = x_{\min, k} + \frac{F_{N-k-1}}{F_{N-k}}(x^D_k-x_{\min, k}) \\
+& = x_{\min, k} + \frac{F_{N-k-1}}{F_{N-k}}\frac{F_{N-k}}{F_{N-k+1}}(x_{\max,k}-x_{\min, k}) \\
+& = x_{\min, k} + \frac{F_{N-k-1}}{F_{N-k+1}}(x_{\max, k}-x_{\min, k}) \\
+& = x^G_k.
+\end{align*}
+
+Par conséquent, seul $f(x^G_{k+1})$ doit être évaluée à l'itération $k+1$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Longueur d'intervalle}
+
+%\begin{enumerate}
+%\item
+%Le troisième point est choisi symétriquement par rapport au point déjà
+%dans l’intervalle résultant. Ceci engendre un intervalle de longueur
+%$d_3 = \frac{F_{N-2}}{F_N}d_2$.
+%\item
+%En général le point suivant est choisi symétriquement par rapport au
+%point déjà dans l'intervalle résultant. 
+%\end{enumerate}
+
+%\end{frame}
+
+Nous avons la propriété.
+$$
+d_k = \frac{F_{N-k+1}}{F_N}d_1,\ k = 1, 2,\ldots, N
+$$
+
+Celle peut être prouvée par récurrence.
+Elle est triviale pour $k = 1$:
+$$
+d_1 = \frac{F_N}{F_N}d_1 = d_1.
+$$
+Supposons à présent
+$$
+d_{k} = \frac{F_{N-k+1}}{F_N}d_1.
+$$
+Alors,
+$$
+d_{k+1} = \frac{F_{N-k}}{F_{N-k+1}}d_k = \frac{F_{N-k}}{F_{N-k+1}}\frac{F_{N-k+1}}{F_N}d_1
+= \frac{F_{N-k}}{F_N}d_1.
+$$
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Note}
+
+L'algorithme place le dernier point $N$ au centre de l'intervalle, superposé au point s'y trouvant déjà.
+En effet, du résultat précédent, nous avons
+%puisqu'en utilisant cette stratégie de sélection des points d'évaluation, nous avons
+%$$
+%d_k = \frac{F_{N-k+1}}{F_N}d_1,\ k = 1, 2,\ldots, N
+%$$
+%il s'ensuit que
+\begin{align*}
+d_{N-1} &= \frac{F_{N-(N-1)+1}}{F_N}d_1 = \frac{F_2}{F_N}d_1 = \frac{2}{F_N}d_1, \\
+d_N &= \frac{F_{N-N+1}}{F_N}d_1 = \frac{F_1}{F_N}d_1 = \frac{1}{F_N}d_1 
+\end{align*}
+et donc
+$$
+d_N = \frac{d_{N-1}}{2}
+$$
+Pour remédier à cette situation, le dernier point est plutôt placé à une distance $\epsilon$ (à gauche ou à droite) de celui s'y trouvant déjà.
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence}
+
+Il est possible de démontrer que la longueur finale d'intervalle obtenue,
+\[
+d_N = \frac{1}{F_N}d_1 
+\]
+est la plus petit longueur d'intervalle qu’il est possible d’obtenir en utilisant
+une stratégie basée sur $N$ points d’évaluations.
+
+\mbox{}
+
+Ainsi, lorsque le nombre de points d'évaluation $N$ devient très grand
+pour tendre vers l’infini, la suite des valeurs
+$$
+\{ d_k \} \rightarrow 0
+$$
+plus rapidement qu’en utilisant toute autre stratégie
+
+\end{frame}
+
+\begin{frame}
+\frametitle{De Fibonacci à la section dorée}
+
+La méthode de la section dorée utilise la même stratégie que la méthode de Fibonacci, mais le nombre de points d'évaluation n'est pas fixé au départ.
+
+\mbox{}
+
+Avec Fibonacci, les deux premiers points sont à une distance $\frac{F_{N-1}}{F_N}d_1$ de l'extrémité opposée. Quand $N \rightarrow \infty$,
+$$
+\frac{F_{N-1}}{F_N} \rightarrow \frac{1}{\tau},
+$$
+et nous retrouvons les points de la section dorée:
+$$
+x^G = x_{\max} - \frac{1}{\tau} d_1, \qquad x^D = x_{\min} + \frac{1}{\tau} d_1.
+$$
+
+\mbox{}
+
+Avec la formule de Binet, $F_N \approx \tau^{N+1} / \sqrt{5}$. Le rapport des longueurs finales des deux méthodes tend donc vers $\tau^2 / \sqrt{5} \approx 1.17$.
 
 \end{frame}
 
