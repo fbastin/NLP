@@ -36,6 +36,9 @@ NLP/
 | **11** | Optimisation avec contraintes : conditions d'optimalité du deuxième ordre | [`slides/11_Contraint-DeuxiemeOrdre.tex`](slides/11_Contraint-DeuxiemeOrdre.tex) | [`pdf/11_Contraint-DeuxiemeOrdre.pdf`](pdf/11_Contraint-DeuxiemeOrdre.pdf) |
 | **12** | Optimisation avec contraintes : méthodes de pénalité | [`slides/12_Contraint-Penalisation.tex`](slides/12_Contraint-Penalisation.tex) | [`pdf/12_Contraint-Penalisation.pdf`](pdf/12_Contraint-Penalisation.pdf) |
 | **13** | Optimisation avec contraintes : méthodes de points intérieurs | [`slides/13_Contraint-MPI.tex`](slides/13_Contraint-MPI.tex) | [`pdf/13_Contraint-MPI.pdf`](pdf/13_Contraint-MPI.pdf) |
+| **14** | Optimisation avec contraintes : méthode du Lagrangien augmenté (IFT 6515) | [`slides/14_Contraint-LagrangienAugmente.tex`](slides/14_Contraint-LagrangienAugmente.tex) | [`pdf/14_Contraint-LagrangienAugmente.pdf`](pdf/14_Contraint-LagrangienAugmente.pdf) |
+| **15** | Optimisation sans contraintes : taux de convergence (IFT 6515) | [`slides/15_Noncontraint-TauxConvergence.tex`](slides/15_Noncontraint-TauxConvergence.tex) | [`pdf/15_Noncontraint-TauxConvergence.pdf`](pdf/15_Noncontraint-TauxConvergence.pdf) |
+| **16** | Optimisation sans contraintes : méthodes sans dérivées et pas aléatoires (IFT 6515) | [`slides/16_Noncontraint-SansDerivees.tex`](slides/16_Noncontraint-SansDerivees.tex) | [`pdf/16_Noncontraint-SansDerivees.pdf`](pdf/16_Noncontraint-SansDerivees.pdf) |
 
 ## Notebooks Julia
 
@@ -51,12 +54,13 @@ Le dossier `code/` reprend les notebooks du dossier `NLP/` du dépôt
 | `steepestdescent.ipynb` | Méthode de plus forte pente | 04 |
 | `linesearch.ipynb` | Méthodes de recherche linéaire | 04 |
 | `Rosenbrock.ipynb`, `rosenbrock.jl` | Fonction de Rosenbrock, généralisée et en deux dimensions | 04 à 08 |
-| `recuit.ipynb` | Recherche aléatoire et recuit simulé | 04 |
+| `recuit.ipynb` | Recherche aléatoire et recuit simulé | 04, 16 |
 | `BenchmarkProfile.ipynb` | Profils de performance | 04 à 08 |
 | `BasicTrustRegion.ipynb`, `btr.jl` | Algorithme de base de région de confiance | 06 |
 | `produit_scalaire_illustration.ipynb` | Produit scalaire induit par une matrice symétrique définie positive | 07 |
 | `Conjugate Gradient.ipynb` | Algorithme du gradient conjugué | 07 |
 | `BasicTrustRegion-tcg.ipynb` | Méthode de Steihaug-Toint | 08 |
+| `SecondOrderOptimisers.ipynb` | Région de confiance avec la bibliothèque SecondOrderOptimisers.jl : Steihaug-Toint sans matrice, préconditionnement, BFGS | 06 à 08 |
 | `projectedgradient.ipynb` | Méthodes de projection | 09 |
 | `kkt.ipynb` | Conditions de Karush-Kuhn-Tucker | 10 |
 | `kkt_secondorder.ipynb` | Conditions KKT du deuxième ordre | 11 |
@@ -75,6 +79,12 @@ Plots, BenchmarkTools, entre autres. Pour les installer :
 cd code
 julia --project=. -e 'import Pkg; Pkg.instantiate()'
 ```
+
+La bibliothèque de région de confiance SecondOrderOptimisers.jl, de J.-L. Chartrand,
+n'est pas enregistrée dans le registre général de Julia : la section `[sources]` de
+`code/Project.toml` l'installe depuis son
+[dépôt GitHub](https://github.com/JLChartrand/SecondOrderOptimisers.jl), en suivant
+sa branche `main`. `Pkg.update()` la met à jour.
 
 Un noyau Jupyter installé par IJulia lance Julia avec `--project=@.` : les notebooks
 de `code/` trouvent donc cet environnement d'eux-mêmes.
