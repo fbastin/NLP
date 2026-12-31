@@ -96,7 +96,7 @@ des algorithmes spécifiques existent pour traiter le sous-problème.
 	\includegraphics[width=\textwidth]{trbook.jpg}
 \end{minipage}
 \begin{minipage}{0.65\textwidth}
-	La bible! A. Conn, M. Gould et Ph. L. Toint, "Trust-region methods", SIAM, 2000.
+	La bible! A. R. Conn, N. I. M. Gould et Ph. L. Toint, "Trust-region methods", SIAM, 2000.
 	
 	\mbox{}
 	
@@ -272,7 +272,7 @@ mais d'autres valeurs peuvent être sélectionnées.
 
 \begin{description}
 \item[Itération réussie]
-Si $\rho_k \geq \eta_1$ à l'étape 1, l'itération~$k$ est dite réussie puisque le point candidat $x_k + s_k$ est accepté.
+Si $\rho_k \geq \eta_1$ à l'étape 3, l'itération~$k$ est dite réussie puisque le point candidat $x_k + s_k$ est accepté.
 \item[Itération non réussie]
 Sinon, l'itération est déclarée non réussie et le point candidat est rejeté. 
 \item[Itération très réussie]
@@ -298,7 +298,7 @@ Le pas de Cauchy est défini par $s_k^C := -\alpha_k^C \nabla f(x_k)$, où
 \begin{align*}
 \alpha_k^C :&= \arg\min
 \left\{ m_k(-\alpha \nabla f(x_k)) \,|\, \alpha > 0, \alpha\| \nabla f(x_k) \| \leq \Delta_k \right\} \\
-&= \arg\min \left\{ m_k(x-\alpha \nabla f(x_k)) \,|\, 0 < \alpha \leq  \Delta_k/\| \nabla f(x_k) \| \right\}
+&= \arg\min \left\{ m_k(-\alpha \nabla f(x_k)) \,|\, 0 < \alpha \leq  \Delta_k/\| \nabla f(x_k) \| \right\}
 \end{align*}
 
 \mbox{}
@@ -405,7 +405,7 @@ $$
 \frametitle{Adéquation du modèle}
 
 \begin{lem}[Différence entre le modèle et la fonction]
-Soit $f \in C^2$, et supposons qu'il existe des constantes $\kappa_H \geq 1$ et $\kappa_m \geq 0$ telles que $\| \nabla^2 f(x_k) \|_2 \leq \kappa_H$ et $\| H_k \|_2 \leq \kappa_m$ pour tout $k$. Alors
+Soit $f \in C^2$, et supposons qu'il existe des constantes $\kappa_H \geq 1$ et $\kappa_m \geq 0$ telles que $\| \nabla^2 f(x) \|_2 \leq \kappa_H$ pour tout $x \in \cR^n$ et $\| H_k \|_2 \leq \kappa_m$ pour tout $k$. Alors
 $$
 | f(x_k+s_k) - m_k(s_k) | \leq \kappa_d \Delta_k^2
 $$
@@ -421,7 +421,7 @@ L'algorithme garantit que le rayon de la région de confiance ne peut être arbi
 % converge pas vers 0 quand l'indice d'itération tend vers l'infini.
 
 \begin{thm}
-	Soit $f \in C^2$, et supposons qu'il existe des constantes $\kappa_H \geq 1$ et $\kappa_m \geq 0$ telles que $\| \nabla^2 f(x_k) \|_2 \leq \kappa_H$ et $\| H_k \|_2 \leq \kappa_m$ pour tout $k$.
+	Soit $f \in C^2$, et supposons qu'il existe des constantes $\kappa_H \geq 1$ et $\kappa_m \geq 0$ telles que $\| \nabla^2 f(x) \|_2 \leq \kappa_H$ pour tout $x \in \cR^n$ et $\| H_k \|_2 \leq \kappa_m$ pour tout $k$.
 	Soit $\kappa_d = \frac{1}{2} \kappa_l^2 (\kappa_H + \kappa_m)$.
 	Si à l'itération $k$, nous avons $\nabla f(x_k) \ne 0$ et
 	$$
@@ -437,18 +437,18 @@ L'algorithme garantit que le rayon de la région de confiance ne peut être arbi
 \frametitle{Comportement du rayon de la région de confiance}
 
 \begin{coro}
-Soit $f \in C^2$, et supposons qu'il existe des constantes $\kappa_H \geq 1$ et $\kappa_m \geq 0$ telles que $\| \nabla^2 f(x_k) \|_2 \leq \kappa_H$ et $\| H_k \|_2 \leq \kappa_m$ pour tout $k$.
+Soit $f \in C^2$, et supposons qu'il existe des constantes $\kappa_H \geq 1$ et $\kappa_m \geq 0$ telles que $\| \nabla^2 f(x) \|_2 \leq \kappa_H$ pour tout $x \in \cR^n$ et $\| H_k \|_2 \leq \kappa_m$ pour tout $k$.
 Soit $\kappa_d = \frac{1}{2} \kappa_l^2 (\kappa_H + \kappa_m)$.
 S'il existe une constante $\epsilon > 0$ telle que $\| \nabla f(x_k) \|_2 \geq \epsilon$ pour tout $k$, alors
 $$
-\Delta_k \geq \kappa_{\epsilon} := \epsilon \gamma_1
-\min \left\{ \frac{1}{\kappa_s(\kappa_H + \kappa_m)}, \frac{\kappa_s(1-\eta_2)}{2\kappa_d} \right\},\ \forall k.
+\Delta_k \geq \kappa_{\epsilon} := \min \left\{ \Delta_0,\
+\frac{\epsilon \gamma_1}{\kappa_s(\kappa_H + \kappa_m)},\ \frac{\epsilon \gamma_1 \kappa_s(1-\eta_2)}{2\kappa_d} \right\},\ \forall k.
 $$
 \end{coro}
 
 \begin{coro}[Possible arrêt en un nombre fini d'itérations]
 Soit $f \in C^2$, et supposons que les matrices hessiennes de l'objectif et du modèle uniformément bornées positivement.
-Si la méthode de région de confiance a seulement un nombre fini d'itérations réussies, alors $x_k = x^*$ et $\nabla f(x^*)$ pour tout $k$ assez grand.
+Si la méthode de région de confiance a seulement un nombre fini d'itérations réussies, alors $x_k = x^*$ et $\nabla f(x^*) = 0$ pour tout $k$ assez grand.
 \end{coro}
 
 \end{frame}

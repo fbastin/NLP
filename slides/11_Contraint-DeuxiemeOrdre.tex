@@ -92,7 +92,7 @@ $x(t)$ est {\red un chemin de sortie réalisable} et $d$ est {\red une direction
 \centering
 \begin{tikzpicture}[scale=1.4,>=Stealth]
   % Feasible set: g(x) <= 0, shaded region above a curve
-  % Constraint curve: g(x) = x2 - x1^2 + 0.5 = 0, i.e. x2 = x1^2 - 0.5
+  % Constraint curve: g(x) = x1^2 - 0.5 - x2 = 0, i.e. x2 = x1^2 - 0.5
   % Feasible region: x2 >= x1^2 - 0.5 (shaded)
   \fill[blue!10] (-1.1,0.7) -- plot[domain=-1.05:1.05,samples=40] (\x,{\x*\x-0.5}) -- (1.1,0.7) -- cycle;
   % Boundary g(x)=0
@@ -101,7 +101,7 @@ $x(t)$ est {\red un chemin de sortie réalisable} et $d$ est {\red une direction
   % x* at (0.5, -0.25)
   \coordinate (xstar) at (0.5,-0.25);
   \fill[red] (xstar) circle (1.8pt);
-  \node[below right,font=\small,red] at (xstar) {$x^*$};
+  \node[above left,font=\small,red] at (xstar) {$x^*$};
   % Path x(t): follow the boundary curve x1=0.5+t, x2=(0.5+t)^2-0.5 for small t
   % Parametrize along the constraint curve
   \draw[red!80!black,very thick,domain=0:0.65,samples=30,smooth,->]
@@ -111,9 +111,9 @@ $x(t)$ est {\red un chemin de sortie réalisable} et $d$ est {\red une direction
   % tangent: dx1=1, dx2=2*x1*dx1=1 => direction (1,1)/sqrt(2)
   \draw[->,very thick,green!50!black] (xstar) -- ++(0.35,0.35)
     node[above,font=\small,green!50!black] {$d$};
-  % Gradient of g at x* = (-2*x1, 1) = (-1, 1), normalized outward
-  \draw[->,thick,orange!80!black] (xstar) -- ++(-0.28,0.28)
-    node[left,font=\small,orange!80!black] {$\nabla g$};
+  % Gradient of g at x* = (2*x1, -1) = (1, -1), pointing outward
+  \draw[->,thick,orange!80!black] (xstar) -- ++(0.28,-0.28)
+    node[right,font=\small,orange!80!black] {$\nabla g$};
   % Label feasible region
   \node[blue!60!black,font=\small] at (-0.5,0.4) {$\mathcal{X}$};
 \end{tikzpicture}
@@ -377,7 +377,7 @@ pour tout $d \in N^+$.
     node[below,font=\tiny,orange!80!black] {$\nabla g_j$};
   \draw[green!50!black,very thick,<->] (-1.3,0)--(1.3,0);
   \node[green!60!black,font=\tiny,above] at (0.9,0) {$N^+\ (\lambda^*\!>\!0)$};
-  \fill[green!20,opacity=0.45] (0,0) -- (-1.4,1.35) -- (1.4,1.35) -- cycle;
+  \fill[green!20,opacity=0.45] (-1.4,0) rectangle (1.4,1.35);
   \draw[->,green!40!black,thick] (0,0)--(1.1,1.05)
     node[right,font=\tiny,green!40!black] {$N^+\!=\!T_{\cX}$};
   \draw[->,green!40!black,thick] (0,0)--(-1.1,1.05);
@@ -405,7 +405,8 @@ Ainsi $\boldsymbol{N^+ \subseteq T_{\cX}(x^*)}$.
 \medskip
 
 % Texte en pleine largeur, sous la figure
-Sous complémentarité stricte ($\lambda_j^*\ne 0$ pour tout $j\in\cA(x^*)\cap\cI$), toutes les contraintes actives imposent $d^T\nabla g_j = 0$: les deux ensembles coïncident et $N^+ = T_{\cX}(x^*)$.
+Si $\lambda_j^* = 0$ pour tout $j\in\cA(x^*)\cap\cI$, alors $N^+ = T_{\cX}(x^*) \setminus \{0\}$.
+Sous complémentarité stricte ($\lambda_j^* > 0$ pour tout $j\in\cA(x^*)\cap\cI$), toutes les contraintes actives imposent $d^T\nabla g_j = 0$: $N^+\cup\{0\}$ est le noyau du jacobien des contraintes actives, strictement inclus dans $T_{\cX}(x^*)$ dès qu'une inégalité est active.
 
 \end{frame}
 
@@ -451,14 +452,14 @@ En $t = 0$, avec $\frac{d}{dt}x(0) = d$:
 
 Le développement de Taylor
 $$
-h(t) = h(0) + t\, \frac{d}{dt}h(0) + \frac{t^2}{2}\, \frac{d^2}{dt^2}h(0) + O(t^3)
+h(t) = h(0) + t\, \frac{d}{dt}h(0) + \frac{t^2}{2}\, \frac{d^2}{dt^2}h(0) + o(t^2)
 $$
 donne donc
 \begin{align*}
 f(x(t)) = &\ L(x^*, \lambda^*) + t \nabla_x L(x^*, \lambda^*)^T d \\
 & + \frac{t^2}{2}\!\left( d^T \nabla_{xx}^2 L(x^*, \lambda^*) d
   + \nabla_x L(x^*, \lambda^*)^T \frac{d^2}{dt^2}x(0) \right)
-  + O(t^3)
+  + o(t^2)
 \end{align*}
 
 \end{frame}
@@ -472,7 +473,7 @@ $$
 $$
 Dès lors
 $$
-f(x(t)) = L(x^*, \lambda^*) + \frac{t^2}{2} d^T \nabla_{xx}^2 L(x^*, \lambda^*) d + O(t^3)
+f(x(t)) = L(x^*, \lambda^*) + \frac{t^2}{2} d^T \nabla_{xx}^2 L(x^*, \lambda^*) d + o(t^2)
 $$
 et, des conditions KKT, $L(x^*, \lambda^*) = f(x^*) + \sum_{i \in \cE \cup \cI} \lambda_i^* g_i(x^*) = f(x^*)$,
 puisque $g_i(x^*) = 0$ pour $i \in \cE$ et $\lambda_i^* g_i(x^*) = 0$ pour $i \in \cI$ (complémentarité)
@@ -584,12 +585,12 @@ L(x_k, \lambda^*) &= f(x_k) + \sum_{i \in \cE \cup \cI} \lambda_i^* g_i(x_k) \\
 D'autre part, le développement de Taylor de $L(x_k,\lambda^*)$ autour de $(x^*, \lambda^*)$ donne
 \begin{align*}
 L(x_k,\lambda^*) =\ & L(x^*,\lambda^*) + \| x_k - x^* \| d_k^T \nabla_x L(x^*,\lambda^*)
-\\ & + \frac{ \| x_k - x^* \|^2 }{2} d_k^T \nabla^2_{xx} L(x^*,\lambda^*) d_k + O( \| x_k - x^* \|^3 )
+\\ & + \frac{ \| x_k - x^* \|^2 }{2} d_k^T \nabla^2_{xx} L(x^*,\lambda^*) d_k + o( \| x_k - x^* \|^2 )
 \end{align*}
 De part les conditions KKT, $\nabla_x L(x^*,\lambda^*) = 0$ et $L(x^*, \lambda^*) = f(x^*)$.
 Dès lors, nous obtenons
 $$
-L(x_k,\lambda^*) = f(x^*) + \frac{ \| x_k - x^* \|^2 }{2} d_k^T \nabla^2_{xx} L(x^*,\lambda^*) d_k + O( \| x_k - x^* \|^3 )
+L(x_k,\lambda^*) = f(x^*) + \frac{ \| x_k - x^* \|^2 }{2} d_k^T \nabla^2_{xx} L(x^*,\lambda^*) d_k + o( \| x_k - x^* \|^2 )
 $$
 
 \mbox{}
@@ -635,7 +636,7 @@ f(x^*) \geq f(x_k) \geq f(x_k) + \sum_{i \in \cE \cup \cI} \lambda_i^* g_i(x_k) 
 $$
 et, reprenant le développement de $L(x_k,\lambda^*)$
 $$
-f(x^*) \geq f(x^*) + \frac{ \| x_k - x^* \|^2 }{2} d_k^T \nabla^2_{xx} L(x^*,\lambda^*) d_k + O( \| x_k - x^* \|^3 )
+f(x^*) \geq f(x^*) + \frac{ \| x_k - x^* \|^2 }{2} d_k^T \nabla^2_{xx} L(x^*,\lambda^*) d_k + o( \| x_k - x^* \|^2 )
 $$
 \end{frame}
 
@@ -644,7 +645,7 @@ $$
 
 Il s'ensuit
 $$
-d_k^T \nabla^2_{xx} L(x^*,\lambda^*) d_k \leq O( \| x_k - x^* \| )
+d_k^T \nabla^2_{xx} L(x^*,\lambda^*) d_k \leq o(1)
 $$
 en passant à la limite comme $k \rightarrow \infty$
 $$
@@ -724,11 +725,11 @@ d \in N^+
 \Rightarrow
 \lambda_i^* d^T \nabla g_i(x^*) = 0,\ i \in \cE \cup \cI,
 $$
-nous avons également
+nous avons également, \textbf{si de plus $\lambda_i^* \ne 0$ pour tout $i \in \cE$}, pour tout $d \ne 0$,
 $$
 d \in N^+
 \Leftrightarrow
-\lambda_i^* d^T \nabla g_i(x^*) = 0,\ i \in \cE \cup \cI,
+\lambda_i^* d^T \nabla g_i(x^*) = 0,\ i \in \cE \cup \cI.
 $$
 
 \end{frame}

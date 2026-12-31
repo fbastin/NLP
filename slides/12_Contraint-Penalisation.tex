@@ -92,7 +92,7 @@ Nous allons déplacer les contraintes dans l'objectif et former un nouveau probl
 
 \mbox{}
 
-Regroupons les contraintes en une multifonction $g: \RR^n \rightarrow \RR^m$, avec $m = \#\cE$:
+Regroupons les contraintes en une fonction vectorielle $g: \RR^n \rightarrow \RR^m$, avec $m = \#\cE$:
 $$
 g(x) = \begin{pmatrix} g_1(x) \\ g_2(x) \\ \vdots \\ g_m(x) \end{pmatrix}
 $$
@@ -778,7 +778,7 @@ $$
 \Phi(x, \mu) = f(x) + \frac{1}{2\mu} \| g(x) \|^2_2
 + \frac{1}{2\mu} \sum_{i \in \cI} \left( [ g_i(x) ]^+ \right)^2
 $$
-Il s'agit d'une pénalité inexacte, et non nécessairement douce (en particulier, elle peut ne pas être différentiable en tout point).
+Il s'agit d'une pénalité inexacte. Elle est continûment différentiable si les $g_i$ le sont, mais sa dérivée seconde peut être discontinue là où une inégalité devient active.
 
 \end{frame}
 
@@ -961,22 +961,17 @@ Développons $\varphi(t)$ au second ordre. Comme $d \in T_{\cX}(x^*)$:
 \begin{align*}
 \varphi(t)
 &= \frac{t^2}{2}\,d^T\nabla^2 f(x^*)\,d + \frac{1}{\mu}\sum_{i \in \cE}\frac{t^2}{2}\,|d^T\nabla^2 g_i(x^*)\,d| + o(t^2) \\
-&\geq \frac{t^2}{2}\left(d^T\nabla^2 f(x^*)\,d - \frac{1}{\mu}\sum_{i \in \cE}|y_i^*|\,|d^T\nabla^2 g_i(x^*)\,d|\right. \\
-&\qquad\qquad\left.+ \frac{1}{\mu}\sum_{i \in \cE}|d^T\nabla^2 g_i(x^*)\,d|\right) + o(t^2)
+&= \frac{t^2}{2}\left(d^T\nabla^2_{xx} L(x^*,y^*)\,d - \sum_{i \in \cE} y_i^*\,d^T\nabla^2 g_i(x^*)\,d\right. \\
+&\qquad\qquad\left.+ \frac{1}{\mu}\sum_{i \in \cE}|d^T\nabla^2 g_i(x^*)\,d|\right) + o(t^2) \\
+&\geq \frac{t^2}{2}\left(\sigma + \sum_{i \in \cE}\left(\frac{1}{\mu} - |y_i^*|\right)|d^T\nabla^2 g_i(x^*)\,d|\right) + o(t^2),
 \end{align*}
-
-\mbox{}
-
-Le terme $d^T\nabla^2 f(x^*)\,d + \sum_i y_i^* d^T\nabla^2 g_i(x^*)\,d = d^T\nabla^2_{xx}L(x^*,y^*)\,d \geq \sigma > 0$.
-
-\mbox{}
-
-Les termes résiduels en $1/\mu$ sont positifs ou nuls (ce sont des valeurs absolues pondérées par $(1/\mu - |y_i^*|) \geq 0$). Donc $\varphi(t) > 0$ pour $t > 0$ petit.
+car $\nabla^2 f(x^*) = \nabla^2_{xx}L(x^*,y^*) - \sum_i y_i^* \nabla^2 g_i(x^*)$.
+Les termes de la dernière somme sont positifs ou nuls, puisque $1/\mu > |y_i^*|$. Donc $\varphi(t) > 0$ pour $t > 0$ petit.
 
 \end{frame}
 
 \begin{frame}
-\frametitle{Exactitude de la pénalité $\ell_1$: conclusion}
+\frametitle{Exactitude de la pénalité $\ell_1$: synthèse}
 
 \textbf{Synthèse.}
 Pour $0 < \mu < \mu^* := 1/\max_{i \in \cE}|y_i^*|$:
@@ -990,16 +985,39 @@ Pour toute direction $d \in T_{\cX}(x^*)\setminus\{0\}$ (cas 2): la courbure pos
 
 \mbox{}
 
-Comme la sphère unité est compacte, la borne est uniforme en $d$, et il existe $\bar{t} > 0$ tel que pour tout $x$ avec $0 < \|x - x^*\| < \bar{t}$:
-$$
-\Phi(x, \mu) > \Phi(x^*, \mu).
-$$
-
-Donc $x^*$ est un minimiseur local strict de $\Phi(\cdot, \mu)$. \qed
+Ainsi, $\Phi(\cdot,\mu)$ croît strictement au départ de $x^*$ le long de chaque demi-droite.
+Cela ne suffit pas pour conclure: le pas $t$ admissible dépend de $d$, et tend vers 0 quand $d$ s'approche de $\ker J(x^*)$ sans y appartenir.
+Il reste à obtenir un voisinage uniforme.
 
 \mbox{}
 
 {\blue Remarque:} Le seuil $\mu^* = 1/\|y^*\|_\infty$ montre que la pénalisation doit dépasser la norme des multiplicateurs. Plus les multiplicateurs sont grands, plus le poids de pénalité nécessaire est élevé.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Exactitude de la pénalité $\ell_1$: conclusion}
+
+Soit $\delta := \frac{1}{\mu} - \|y^*\|_\infty > 0$. Comme $f(x) = L(x,y^*) - \sum_i y_i^* g_i(x)$, pour tout $x$,
+$$
+\Phi(x,\mu) \geq L(x,y^*) + \delta \|g(x)\|_1.
+$$
+
+Par contradiction, supposons qu'il existe $x_k \rightarrow x^*$, $x_k \ne x^*$, avec $\Phi(x_k,\mu) \leq \Phi(x^*,\mu) = f(x^*)$.
+Posons $t_k = \|x_k-x^*\|$ et $d_k = (x_k-x^*)/t_k$; quitte à extraire une sous-suite, $d_k \rightarrow d$, $\|d\| = 1$.
+Comme $L(x^*,y^*) = f(x^*)$ et $\nabla_x L(x^*,y^*) = 0$,
+$$
+0 \geq \Phi(x_k,\mu) - f(x^*) \geq \frac{t_k^2}{2}\, d_k^T \nabla^2_{xx}L(x^*,y^*)\, d_k + \delta \|g(x_k)\|_1 + o(t_k^2).
+$$
+
+\begin{itemize}
+\item
+En divisant par $t_k$: $\|g(x_k)\|_1/t_k \rightarrow \|J(x^*)d\|_1 = 0$, donc $d \in \ker J(x^*)$.
+\item
+En divisant par $t_k^2$: $d^T \nabla^2_{xx}L(x^*,y^*)\, d \leq 0$, ce qui contredit les conditions suffisantes du second ordre.
+\end{itemize}
+
+Donc $x^*$ est un minimiseur local strict de $\Phi(\cdot, \mu)$. \qed
 
 \end{frame}
 
@@ -1067,7 +1085,8 @@ Pour $x > 1$: $\Phi'(x) = 1 + \frac{1}{\mu} > 0$ (croissante).
 Pour $x < 1$: $\Phi'(x) = 1 - \frac{1}{\mu}$.
 \begin{itemize}
 \item Si $\mu < 1$: $\Phi'(x) < 0$ pour $x < 1$, donc $\Phi$ est décroissante à gauche de $1$ et croissante à droite. $x^* = 1$ est bien le minimiseur.
-\item Si $\mu \geq 1$: $\Phi'(x) \geq 0$ pour $x < 1$ aussi, donc $\Phi$ est non-décroissante partout et le minimiseur est repoussé vers $-\infty$.
+\item Si $\mu = 1$: $\Phi$ est constante à gauche de $1$. $x^* = 1$ est encore un minimiseur, mais non strict.
+\item Si $\mu > 1$: $\Phi'(x) > 0$ pour $x < 1$ aussi, donc $\Phi$ est strictement croissante partout et non bornée inférieurement.
 \end{itemize}
 
 \mbox{}

@@ -78,7 +78,7 @@ La méthode du gradient conjugué a
 \item
 une consommation mémoire en $O(n)$,
 \item
-une complexité de calcul en $O(n)$ par itération,
+une complexité de calcul en $O(n)$ par itération, en plus d'un produit matrice-vecteur $Bd_k$,
 \item
 mais converge plus rapidement que la méthode de plus forte pente.
 \end{itemize}
@@ -178,8 +178,8 @@ Comme $B$ est définie positive, il s'agit d'un problème univarié strictement 
 0 & = \frac{d}{d \alpha} f (x_k + \alpha_k d_k)
 = \nabla_x f(x_k+\alpha_k d_k)^T \frac{d}{d \alpha} (x_k + \alpha_k d_k) \\
 &= \left( B(x_k+\alpha_k d_k) + b \right)^T d_k \\
-&= (x_k+\alpha_k d_k)^T b^\top d_k + b^\top d_k \\
-&= x_k^Tb^\top d_k+ \alpha_k d_k^T b^\top d_k + d_k^Tb \\
+&= (x_k+\alpha_k d_k)^T B^\top d_k + b^\top d_k \\
+&= x_k^TB^\top d_k+ \alpha_k d_k^T B^\top d_k + d_k^Tb \\
 &= \alpha_k d_k^T B d_k + d_k^T \left( Bx_k + b \right) \\
 &= \alpha_k d_k^T B d_k + d_k^T \nabla_x f(x_k)
 \end{align*}
@@ -421,7 +421,7 @@ d_i^T B d_k
 = 0
 $$
 \item
-L'indépendance linéaire des $v_j$ garantit qu'autant des $d_j$ n'est nul, et dès lors $d_j^TBd_j > 0$ pour tout $j$.
+L'indépendance linéaire des $v_j$ garantit qu'aucun des $d_j$ n'est nul, et dès lors $d_j^TBd_j > 0$ pour tout $j$.
 \end{itemize}
 
 \end{proof}
@@ -700,7 +700,7 @@ Nous voudrions choisir $R$ tel que $\kappa(R^{-\top}BR^{-1}) \approx 1$ afin d'a
 
 \mbox{}
 
-Cas extrême: $R = B$.
+Cas extrême: $R = B^{1/2}$, qui donne $R^{-\top}BR^{-1} = I$.
 
 \mbox{}
 
@@ -713,7 +713,7 @@ Nous souhaitons plutôt une méthode implicite.
 
 \mbox{}
 
-Le but est de trouver $R$ facile à inverser et qui approxime bien $B$, en regroupant les valeurs de propres de $R^{-1}B$.
+Le but est de trouver $R$ facile à inverser et tel que $M = R^\top R$ approxime bien $B$, en regroupant les valeurs propres de $M^{-1}B$.
 
 \end{frame}
 
@@ -902,7 +902,7 @@ Plusieurs stratégies existent face à ce problème. La plus simple est d'arrêt
 
 %% Algo 5.1.3
 
-Étant donné $y_0$, poser $\overline{g}_0 = \overline{B}y_0 + \overline{c}$ et $\overline{d}_0 = -\overline{g}_0$.
+Étant donné $y_0$, poser $\overline{g}_0 = \overline{B}y_0 - \overline{c}$ et $\overline{d}_0 = -\overline{g}_0$.
 Pour $k = 0,1,2,\ldots$, jusqu'à convergence, faire
 \begin{align*}
 \alpha_k &= \frac{\| \overline{g}_k \|^2_2}{\overline{d}_k^\top\overline{B}\,\overline{d}_k} \\
@@ -1008,7 +1008,7 @@ nous obtenons l'algorithme suivant
 
 %% Algo 5.1.3
 
-Étant donné $x_0$, posons $g_0 = B x_0 + c$.
+Étant donné $x_0$, posons $g_0 = B x_0 - c = B x_0 + b$.
 Soit $v_0 = M^{-1} g_0$ et $d_0 = -v_0$.
 Pour $k = 0,1,2,\ldots$, jusqu'à convergence, faire
 \begin{align*}

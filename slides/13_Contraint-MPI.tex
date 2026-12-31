@@ -218,9 +218,9 @@ la condition de complémentarité stricte tient en $x^*$
 \item
 la LICQ tient en $x^*$
 \item
-$\exists \alpha > 0$ tel que $d^T \nabla_{xx}^2 L(x^*, \lambda^*) d \geq \alpha \| d \|_2^2$, où $d \in \mbox{Ker}(J(x^*))$
+$\exists \alpha > 0$ tel que $d^T \nabla_{xx}^2 L(x^*, \lambda^*) d \geq \alpha \| d \|_2^2$ pour tout $d \in \mbox{Ker}(J_{\cA}(x^*))$, où $J_{\cA}$ est le jacobien des contraintes actives en $x^*$
 \end{enumerate}
-Alors il existe une unique multifonction continûment différentiable $x(\mu)$ de minimiseurs de $f_{\mu}$ dans un voisinage de $\mu = 0$ et $x(\mu) \rightarrow x^*$ comme $\mu \rightarrow 0$.
+Alors il existe une unique fonction vectorielle continûment différentiable $x(\mu)$ de minimiseurs de $f_{\mu}$ dans un voisinage de $\mu = 0$ et $x(\mu) \rightarrow x^*$ comme $\mu \rightarrow 0$.
 \end{thm}
 
 \end{frame}
@@ -512,7 +512,7 @@ Le système KKT du problème s'écrit quant à lui
 \nabla f(x) + J(x)^T\lambda = 0, \\
 G(x)\Lambda\be = 0,
 \end{cases} \\
-& -g(x) > 0,\ \lambda > 0.
+& -g(x) \geq 0,\ \lambda \geq 0.
 \end{align*}
 
 \end{frame}
@@ -566,9 +566,9 @@ En remplaçant dans la première équation, et notant que $\Lambda \be = \lambda
 &\Leftrightarrow \\
 & ( \nabla^2_{xx} L(x, \lambda) - J(x)^TG^{-1}(x) \Lambda J(x)) \Delta x =  - (\nabla f(x) - \mu J(x)^TG^{-1}(x)\be)
 \end{align*}
-ce qui peut encore se réécrire
+ce qui peut encore se réécrire, en posant $\lambda(x) := -\mu G^{-1}(x)\be$,
 $$
-( \nabla^2_{xx} L(x, \lambda) - J(x)^TG^{-1}(x) \Lambda J(x)) \Delta x =  -\nabla_x L(x,\lambda)
+( \nabla^2_{xx} L(x, \lambda) - J(x)^TG^{-1}(x) \Lambda J(x)) \Delta x =  -\nabla_x L(x,\lambda(x))
 $$
 
 \end{frame}
@@ -588,13 +588,12 @@ $$
 
 {\blue Primal-dual}
 $$
-( \nabla^2_{xx} L(x, \lambda) - J(x)^TG^{-1}(x) \Lambda J(x)) \Delta x =  -\nabla_x L(x,\lambda)
+( \nabla^2_{xx} L(x, \lambda) - J(x)^TG^{-1}(x) \Lambda J(x)) \Delta x =  -\nabla_x L(x,\lambda(x))
 $$
+Seule la matrice change: elle utilise le $\lambda$ courant au lieu de $\lambda(x)$.
 
 Dans les méthodes primales-duales, les changements des multiplicateurs de Lagrange sont calculés explicitement à chaque itération.
 Dans les méthodes primales, ils sont mis à jour implicitement.
-
-\mbox{}
 
 Pour les méthodes de points intérieurs primales-duales, $x_0^k = x_k$ est un bon point de départ pour la solution du sous-problème.
 Le problème de conditionnement de la matrice hessienne peut être contourné en résolvant dans des sous-espaces adaptés.
@@ -731,12 +730,13 @@ F_{\gamma} (x,y,s) = 0,\ x,s\geq 0
 $$
 est donnée par
 $$
-\nabla_{\gamma} F_{\gamma} (x^0,y^0,s^0)
+D F_{\gamma} (x^0,y^0,s^0)
 \begin{pmatrix}
 \Delta x \\ \Delta y \\ \Delta s
 \end{pmatrix}
-= - F_{\gamma} (x^0,y^0,s^0).
+= - F_{\gamma} (x^0,y^0,s^0),
 $$
+où $DF_{\gamma}$ est la matrice jacobienne de $F_{\gamma}$ par rapport à $(x,y,s)$, $\mu$ étant fixé.
 
 \end{frame}
 
@@ -876,9 +876,9 @@ L'algorithme a subi de nombreux raffinements.
   \coordinate (Fopt) at ($(B)!0.5!(C)$);
   \fill[red!90!black] (Fopt) circle (3pt)
     node[above right=2pt, font=\small] {$x^*_{\mathrm{ca}}$};
-  % Courbes de niveau de c^Tx (droites parallèles)
-  \foreach \s in {0.5, 1.2, 1.9, 2.6}{
-    \draw[blue!30, thin] (\s-0.1, 0.1) -- (\s+2.2, 3.0);
+  % Courbes de niveau de c^Tx (droites parallèles à la face optimale BC)
+  \foreach \s in {1.1, 1.8, 2.5, 3.2}{
+    \draw[blue!30, thin] (\s, 0.1) -- (\s-0.928, 3.0);
   }
   \node[blue!60] at (1.5, 3.2) {\small niveaux de $c^Tx$};
   % Chemin central — converge vers le centre analytique de la face
@@ -1064,7 +1064,7 @@ But: empêcher $s$ et $z$ d'atteindre 0 trop rapidement.
 
   % Borne (1-tau)*s_i^k — ligne orange
   \draw[orange!80!black, thick] (1.1, -0.55) -- (1.1, 2.5);
-  \node[orange!80!black, anchor=north] at (1.1, -0.6)
+  \node[orange!80!black, anchor=west] at (1.15, -0.4)
     {\small $(1{-}\tau)s_i^k$};
 
   % Point courant s_i^k
@@ -1080,12 +1080,12 @@ But: empêcher $s$ et $z$ d'atteindre 0 trop rapidement.
 
   % Double flèche pas max
   \draw[{Stealth}-{Stealth}, orange!80!black, thick] (1.1, 1.8) -- (5.0, 1.8)
-    node[midway, above] {\small $\alpha_s^{\max}\,\|\Delta s_i\|$};
+    node[midway, above] {\small $\alpha_s^{\max}\,|\Delta s_i|$};
 
-  % Accolade tau*s_i^k
+  % Accolade (1-tau)*s_i^k
   \draw[decorate, decoration={brace, mirror, amplitude=5pt}]
     (0, -0.85) -- (1.1, -0.85)
-    node[midway, below=5pt] {\small $\tau s_i^k$};
+    node[midway, below=5pt] {\small $(1{-}\tau) s_i^k$};
 
   % Garantie
   \node at (3.8, -1.55)
@@ -1114,7 +1114,7 @@ pour une certaine norme vectorielle $\| \cdot \|$.
 \begin{frame}
 \frametitle{Algorithme basique de points intérieurs}
 
-Choisir $x_0 > 0$ et $s_0 > 0$, et calculer des valeurs initiales pour les multiplicateurs $y_0$ et $z_0 > 0$.
+Choisir $x_0$ et $s_0 > 0$, et calculer des valeurs initiales pour les multiplicateurs $y_0$ et $z_0 > 0$.
 Choisir un paramètre barrière initial $\mu_0 > 0$ et des paramètres $\sigma \in (0, 1)$, $\tau \in (0, 1]$.
 Poser $k := 0$.
 
@@ -1144,7 +1144,7 @@ Choisir $\mu_k \in (0, \sigma \mu_k )$.
 \frametitle{Algorithme basique de points intérieurs}
 
 \begin{thm}
-Supposons que $f$ et $c_i$, $i \in \cI \cap \cE$, $\in C^1$, et que l'algorithme précédent génère une séquence infinie d'itérés $\{ x_k \}$ et que $\mu_k \rightarrow 0$ quand $k \rightarrow \infty$.
+Supposons que $f$ et $c_i$, $i \in \cI \cup \cE$, $\in C^1$, et que l'algorithme précédent génère une séquence infinie d'itérés $\{ x_k \}$ et que $\mu_k \rightarrow 0$ quand $k \rightarrow \infty$.
 %(that is, that the algorithm does not loop infinitely in the inner “repeat” statement).
 %Suppose that f and c are continuously differentiable functions.
 Alors tout point d'accumulation $\hat{x}$ de la séquence $\{ x_k \}$ est réalisable.
@@ -1173,7 +1173,7 @@ Considérons l'ensemble actif en $\hat{x}$, $\cA(\hat{x}) = \{ i \,|\, c_i(\hat{
 
 \mbox{}
 
-Pour $i \notin \cA(\hat{x})$, $c_i(\hat{x})$, et par la complémentarité, $(z_{k_l})_i \rightarrow 0$.
+Pour $i \notin \cA(\hat{x})$, $c_i(\hat{x}) > 0$, et par la complémentarité, $(z_{k_l})_i \rightarrow 0$.
 
 \end{frame}
 
@@ -1205,7 +1205,7 @@ $\blacksquare$
 \end{frame}
 
 \begin{frame}
-\frametitle{Équation de Newton en présence de non-linéarité de non-convexité}
+\frametitle{Équation de Newton en présence de non-linéarité et de non-convexité}
 
 Dans le cas non-linéaire non-convexe, nous n'avons pas encore établi que le système de Newton était bien défini, i.e. que la matrice multipliant $(\Delta x, \Delta s, \Delta y, \Delta z)$ est non-singulière.
 

@@ -94,7 +94,9 @@ function btr(f::Function, g!::Function, H!::Function, Step::Function, x0::Vector
         # Compute the step by approximately minimize the model
         state.step = Step(state.g, H, state.Δ)
         state.xcand = state.x+state.step
-	println("$(state.iter). $(state.Δ) $(state.step) $(state.g)")
+        if (verbose)
+            println("$(state.iter). $(state.Δ) $(state.step) $(state.g)")
+        end
 
         # Compute the actual reduction over the predicted reduction
         fcand = f(state.xcand)
@@ -140,8 +142,13 @@ function CauchyStep(g::Vector, H::Matrix, Δ::Float64)
 end
 
 function BFGSUpdate(B::Matrix, y::Vector, s::Vector)
+    sy = dot(s,y)
+    # Sans courbure positive (s'y > 0), la mise à jour perdrait la définie positivité.
+    if (sy <= 1e-12)
+        return B
+    end
     Bs = B*s
-    return B - (Bs*Bs')/dot(s, Bs) + (y*y')/dot(s,y)
+    return B - (Bs*Bs')/dot(s, Bs) + (y*y')/sy
 end
 
 function stopCG(normg::Float64, normg0::Float64, k::Int, kmax::Int, χ::Float64 = 0.1, θ::Float64 = 0.5)

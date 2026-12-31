@@ -631,15 +631,20 @@ Cette dernière inégalité est satisfaite comme $tz \in N_{\cX}(x)$.
 \frametitle{Optimalité et projection}
 
 \begin{coro}
-$x^*$ est solution de
+Si $x^*$ est solution (locale) de
 $$
-\min_{x \in \cX} f(x)
+\min_{x \in \cX} f(x),
 $$
-ssi pour tout $t \geq 0$,
+alors, pour tout $t \geq 0$,
 $$
 P_{\cX}(x^* - t\nabla f(x^*)) = x^*.
 $$
+Si $f$ est convexe, la réciproque est vraie, et $x^*$ est alors une solution globale.
 \end{coro}
+
+\mbox{}
+
+Sans convexité, la réciproque est fausse: avec $f(x) = -x^2$ et $\cX = [-1,1]$, $x^* = 0$ satisfait la condition, mais est un maximum.
 
 \end{frame}
 
@@ -652,15 +657,16 @@ Des conditions d'optimalité au premier ordre,
 $$-\nabla f(x^*) \in N_{\cX}(x^*)$$
 Il suffit alors d'appliquer le théorème précédent.
 
-\mbox{}
+\smallskip
 
-D'autre part, si $\forall t \geq 0$,
+D'autre part, si $f$ est convexe et si $\forall t \geq 0$,
 $$
 P_{\cX}(x^* - t\nabla f(x^*)) = x^*
 $$
 alors
 $$
-x^* - t\nabla f(x^*) - P_{\cX}(x^* - t\nabla f(x^*)) = -t\nabla f(x^*) \in N_{\cX}(x^*)$$.
+x^* - t\nabla f(x^*) - P_{\cX}(x^* - t\nabla f(x^*)) = -t\nabla f(x^*) \in N_{\cX}(x^*).$$
+Les conditions du premier ordre étant suffisantes dans le cas convexe, $x^*$ est solution.
 \end{proof}
 
 \end{frame}
@@ -716,9 +722,9 @@ $$
 {\blue Étape 2.}
 Résoudre approximativement
 $$
-\min_{\alpha \geq 0} f(x_k + \alpha d_k)
+\min_{0 \leq \alpha \leq 1} f(x_k + \alpha d_k)
 $$
-en satisfaisant la condition d'Armijo.
+en satisfaisant la condition d'Armijo ($\alpha \leq 1$ garantit $x_k + \alpha d_k \in \cX$, par convexité).
 
 {\blue Étape 3.}
 Poser
@@ -769,7 +775,7 @@ Nous pouvons décider de suivre la plus forte pente jusqu'à rendre une contrain
 
 \mbox{}
 
-Pour se faire, nous devons modifier l'étape 2 en calculant
+Pour ce faire, nous posons $d_k = -\nabla f(x_k)$ et modifions l'étape 2 en calculant
 $$
 \min_{\alpha \geq 0} f(P_{\cX}(x_k + \alpha d_k)).
 $$
@@ -788,9 +794,7 @@ La longueur du pas devra être sélectionnée pour produire une décroissance su
 $$
 f(x_k + \alpha_k d_k ) \leq f(x_k) + \alpha_k \beta \nabla f(x_k)^T d_k
 $$
-En effet, la recherche ne se fait pas le long de $x_k + \alpha d_k$, avec
-$d_k = P_{\cX} (x_k - \nabla f(x_k)) - x_k \ne -\nabla f(x_k)$,
-et nous devons modifier le critère comme
+En effet, avec $d_k = -\nabla f(x_k)$, la recherche se fait le long du chemin $P_{\cX}(x_k + \alpha d_k)$, et non de la droite $x_k + \alpha d_k$, et nous devons modifier le critère comme
 $$
 f(x_k + s_k ) \leq f(x_k) + \beta \nabla f(x_k)^T s_k
 $$
@@ -999,7 +1003,7 @@ est le \textcolor{blue}{point de Cauchy généralisé} (approximatif).
 
 \begin{description}
 	\item[Étape 0] Soient $\Delta_k$, $x_k \in \cX$, $m_k(x_k+s)$, $0 < \beta_1 < \beta_2 < 1$, $\mu \in (0,1)$ et $\nu \in (0, \frac{1}{2})$.
-	Poser $t_0 = \Delta_k/\|\nabla f(x_k)\|$, et $j = 0$.
+	Poser $t_0 = \Delta_k/\|\nabla f(x_k)\|$, $t_{\min} = 0$, $t_{\max} = +\infty$ et $j = 0$.
 	\item[Étape 1] Calculer $m_k(p(t_j,x_k))$.
 	\item[Étape 2] Si $\| s_k(t_j) \| > \Delta_k$ ou
 	$m_k(p(t_j,x_k)) > \beta_1 \nabla f(x_k)^T s_k(t_j)$, poser $t_{\max} = t_j$ et aller à l'étape 3.\\
@@ -1117,10 +1121,10 @@ et reconstruit le pas complet $s = Z(x)\, s^Z$.
 À chaque itération extérieure $k$, à partir du point de Cauchy généralisé $x_k^{GC}$:
 
 \begin{enumerate}
-\item Déterminer le sous-espace tangent actif en $x_k^{GC}$ et construire $Z_k$.
-\item Calculer le gradient réduit $g_k^Z = Z_k^T \nabla f(x_k^{GC})$ et la hessienne réduite $B_k^Z = Z_k^T B_k Z_k$.
+\item Poser $s_k^{GC} = x_k^{GC} - x_k$, déterminer le sous-espace tangent actif en $x_k^{GC}$ et construire $Z_k$.
+\item Calculer le gradient réduit du modèle en $s_k^{GC}$, $g_k^Z = Z_k^T \left( \nabla f(x_k) + B_k s_k^{GC} \right)$, et la hessienne réduite $B_k^Z = Z_k^T B_k Z_k$.
 \item Appliquer le \textcolor{blue}{GC tronqué} dans $\bbR^{p_k}$ pour résoudre $B_k^Z s^Z \approx -g_k^Z$, en tronquant dès que la région de confiance ou une contrainte est atteinte.
-\item Reconstruire le pas complet $s_k = Z_k s^Z$ et poser $x_{k+1} = x_k + s_k$.
+\item Reconstruire le pas complet $s_k = s_k^{GC} + Z_k s^Z$. Poser $x_{k+1} = x_k + s_k$ si $\rho_k \geq \eta_1$, et $x_{k+1} = x_k$ sinon.
 \end{enumerate}
 
 \mbox{}
@@ -1149,22 +1153,22 @@ L'\textcolor{blue}{ensemble actif} est $\mathcal{A}(x_k) = \{ i \mid [x_k]_i = [
 \begin{frame}
 \frametitle{Cas des contraintes de bornes : gradient réduit}
 
-Le gradient réduit revient à \textbf{annuler les composantes actives qui pointent hors de $\cX$}:
+Le gradient projeté $\tilde{g}(x) = P_{T_{\cX}(x)}(-\nabla f(x))$ revient à \textbf{annuler les composantes actives de $-\nabla f(x)$ qui pointent hors de $\cX$}:
 $$
-[\tilde{g}_k]_i = \begin{cases}
-0 & \text{si } [x_k^{GC}]_i = [x_\ell]_i \text{ et } [\nabla f(x_k)]_i < 0, \\
-0 & \text{si } [x_k^{GC}]_i = [x_u]_i \text{ et } [\nabla f(x_k)]_i > 0, \\
-{[\nabla f(x_k)]_i} & \text{sinon.}
+[\tilde{g}(x)]_i = \begin{cases}
+0 & \text{si } [x]_i = [x_\ell]_i \text{ et } [\nabla f(x)]_i > 0, \\
+0 & \text{si } [x]_i = [x_u]_i \text{ et } [\nabla f(x)]_i < 0, \\
+{-[\nabla f(x)]_i} & \text{sinon.}
 \end{cases}
 $$
 
 \mbox{}
 
-À la borne inférieure, seule une composante négative (faisant sortir $x$ de $\cX$) est bloquée; les directions vers l'intérieur de $\cX$ restent inchangées, et symétriquement à la borne supérieure.
+À la borne inférieure, seule une composante négative de $-\nabla f(x)$ (faisant sortir $x$ de $\cX$) est bloquée; les directions vers l'intérieur de $\cX$ restent inchangées, et symétriquement à la borne supérieure.
 
 \mbox{}
 
-Ceci est cohérent avec la projection sur le cône tangent: $\max\{0, [d]_i\}$ laisse passer les directions positives (vers l'intérieur) à la borne inférieure, et $\min\{0, [d]_i\}$ laisse passer les directions négatives à la borne supérieure.
+Ceci est cohérent avec la projection sur le cône tangent, appliquée à $d = -\nabla f(x)$: $\max\{0, [d]_i\}$ laisse passer les directions positives (vers l'intérieur) à la borne inférieure, et $\min\{0, [d]_i\}$ laisse passer les directions négatives à la borne supérieure.
 
 \end{frame}
 
@@ -1182,7 +1186,7 @@ Ceci est cohérent avec la projection sur le cône tangent: $\max\{0, [d]_i\}$ l
     \draw[blue!70!black, thick] (0,0.0) rectangle (2.8,2.6);
     \node[cyan!40!black] at (1.4,1.4) {$\cX$};
     \coordinate (A) at (1.1, 0);
-    % Gradient : bas-droite ([nabla f]_2 < 0 sort par borne inf)
+    % Direction -nabla f : bas-droite ([nabla f]_2 > 0 : sort par la borne inf)
     \draw[vect, red!70!black] (A) -- ++(1.0, -1.0)
       node[right, font=\small] {$-\nabla f(x)$};
     % Composante bloquée (vers le bas)
@@ -1194,8 +1198,8 @@ Ceci est cohérent avec la projection sur le cône tangent: $\max\{0, [d]_i\}$ l
     \fill (A) circle (2.2pt) node[above left, font=\small] {$x$};
     % Labels sous la figure
     \node[font=\footnotesize, align=left] at (1.4, -1.65) {
-      $[x]_2 = [x_\ell]_2$,\ $[\nabla f(x)]_2 < 0$ : \textcolor{orange!80!black}{bloquée}\\
-      \phantom{$[x]_2 = [x_\ell]_2$,\ }$[\nabla f(x)]_1 > 0$ : \textcolor{blue!80!black}{libre}};
+      $[x]_2 = [x_\ell]_2$,\ $[\nabla f(x)]_2 > 0$ : \textcolor{orange!80!black}{bloquée}\\
+      \phantom{$[x]_2 = [x_\ell]_2$,\ }$[\nabla f(x)]_1 < 0$ : \textcolor{blue!80!black}{libre}};
   \end{scope}
 
   %% === CAS 2 : x au coin (x_1 = x_u, x_2 = x_l) ===
@@ -1204,7 +1208,7 @@ Ceci est cohérent avec la projection sur le cône tangent: $\max\{0, [d]_i\}$ l
     \draw[blue!70!black, thick] (0,0.0) rectangle (2.8,2.6);
     \node[cyan!40!black] at (1.4,1.4) {$\cX$};
     \coordinate (B) at (2.8, 0);
-    % Gradient : haut-droite ([nabla f]_1 > 0 sort, [nabla f]_2 > 0 entre)
+    % Direction -nabla f : haut-droite ([nabla f]_1 < 0 : sort, [nabla f]_2 < 0 : entre)
     \draw[vect, red!70!black] (B) -- ++(0.9, 1.0)
       node[right, font=\small] {$-\nabla f(x)$};
     % Composante 1 bloquée (vers la droite, hors de X)
@@ -1216,8 +1220,8 @@ Ceci est cohérent avec la projection sur le cône tangent: $\max\{0, [d]_i\}$ l
     \fill (B) circle (2.2pt) node[above left, font=\small] {$x$};
     % Labels sous la figure
     \node[font=\footnotesize, align=left] at (3.3, -1.65) {
-      $[x]_1 {=} [x_u]_1$,\ $[\nabla f(x)]_1 > 0$ : \textcolor{orange!80!black}{bloquée}\\
-      $[x]_2 {=} [x_\ell]_2$,\ $[\nabla f(x)]_2 > 0$ : \textcolor{blue!80!black}{libre}};
+      $[x]_1 {=} [x_u]_1$,\ $[\nabla f(x)]_1 < 0$ : \textcolor{orange!80!black}{bloquée}\\
+      $[x]_2 {=} [x_\ell]_2$,\ $[\nabla f(x)]_2 < 0$ : \textcolor{blue!80!black}{libre}};
   \end{scope}
 
 \end{tikzpicture}
@@ -1242,7 +1246,7 @@ $x_k^{GC} + Z_k(s_j^Z + \alpha_j d_j) \notin \cX$.
 
 Dans les cas 1, 2 et 3, le pas est \textbf{tronqué}: on cherche le plus grand $\alpha^* \in [0, \alpha_j]$ tel que
 $$
-\| s_j^Z + \alpha^* d_j \|_k \leq \Delta_k \quad \text{et} \quad x_k^{GC} + Z_k(s_j^Z + \alpha^* d_j) \in \cX.
+\| s_k^{GC} + Z_k(s_j^Z + \alpha^* d_j) \|_k \leq \Delta_k \quad \text{et} \quad x_k^{GC} + Z_k(s_j^Z + \alpha^* d_j) \in \cX.
 $$
 
 \end{frame}
@@ -1255,12 +1259,12 @@ $$
 {\blue Étape 1.} Si $\| r_j \| \leq \epsilon_k \| g_k^Z \|$, arrêt: $s^Z \leftarrow s_j^Z$.
 
 {\blue Étape 2.} Calculer $\kappa_j = d_j^T B_k^Z d_j$.\\
-Si $\kappa_j \leq 0$: calculer $\alpha^*$ comme le plus grand $\alpha \geq 0$ tel que $\| s_j^Z + \alpha d_j \|_k \leq \Delta_k$ et $x_k^{GC} + Z_k(s_j^Z + \alpha d_j) \in \cX$; poser $s^Z \leftarrow s_j^Z + \alpha^* d_j$ et arrêt.
+Si $\kappa_j \leq 0$: calculer $\alpha^*$ comme le plus grand $\alpha \geq 0$ tel que $\| s_k^{GC} + Z_k(s_j^Z + \alpha d_j) \|_k \leq \Delta_k$ et $x_k^{GC} + Z_k(s_j^Z + \alpha d_j) \in \cX$; poser $s^Z \leftarrow s_j^Z + \alpha^* d_j$ et arrêt.
 
 {\blue Étape 3.} Calculer $\alpha_j = r_j^T r_j / \kappa_j$.
 
-{\blue Étape 4.} Si $\| s_j^Z + \alpha_j d_j \|_k > \Delta_k$ ou $x_k^{GC} + Z_k(s_j^Z + \alpha_j d_j) \notin \cX$:\\
-calculer $\alpha^* = \max\{ \alpha \in [0,\alpha_j] \mid \| s_j^Z + \alpha d_j \|_k \leq \Delta_k,\ x_k^{GC} + Z_k(s_j^Z{+}\alpha d_j) \in \cX \}$;\\
+{\blue Étape 4.} Si $\| s_k^{GC} + Z_k(s_j^Z + \alpha_j d_j) \|_k > \Delta_k$ ou $x_k^{GC} + Z_k(s_j^Z + \alpha_j d_j) \notin \cX$:\\
+calculer le plus grand $\alpha^* \in [0,\alpha_j]$ respectant ces deux contraintes, comme à l'étape 2;\\
 poser $s^Z \leftarrow s_j^Z + \alpha^* d_j$ et arrêt.
 
 {\blue Étape 5.} Mettre à jour: $s_{j+1}^Z = s_j^Z + \alpha_j d_j$, $\ r_{j+1} = r_j + \alpha_j B_k^Z d_j$.
@@ -1320,20 +1324,20 @@ Si de plus $B_k = \nabla^2 f(x_k)$ (méthode de Newton tronquée), et sous des h
 
 La gestion de la région de confiance et des contraintes de bornes se simplifie considérablement en choisissant la \textcolor{blue}{norme infinie} $\| s \|_\infty = \max_i |[s]_i|$.
 
-\mbox{}
+\smallskip
 
-En effet, la contrainte de région de confiance $\| s \|_\infty \leq \Delta_k$ s'écrit composante par composante:
+En effet, la contrainte de région de confiance $\| s \|_\infty \leq \Delta_k$, avec $s = s_k^{GC} + Z_k s^Z$, s'écrit composante par composante:
 $$
 -\Delta_k \leq [s]_i \leq \Delta_k, \quad \forall\, i.
 $$
 Elle est donc de la \textbf{même nature} que les contraintes de bornes $x_\ell \leq x_k^{GC} + Z_k s^Z \leq x_u$.
 
-\mbox{}
-
 On peut ainsi fusionner les deux en définissant des \textcolor{blue}{bornes effectives} sur chaque variable libre $j$ associée à l'indice $i \notin \mathcal{A}(x_k^{GC})$:
 $$
-\ell_j^{\rm eff} = \max\!\left([x_\ell]_i - [x_k^{GC}]_i,\ -\Delta_k\right), \quad
-u_j^{\rm eff} = \min\!\left([x_u]_i - [x_k^{GC}]_i,\ \phantom{-}\Delta_k\right).
+\begin{aligned}
+\ell_j^{\rm eff} &= \max\!\left([x_\ell]_i - [x_k^{GC}]_i,\ -\Delta_k - [s_k^{GC}]_i\right), \\
+u_j^{\rm eff} &= \min\!\left([x_u]_i - [x_k^{GC}]_i,\ \Delta_k - [s_k^{GC}]_i\right).
+\end{aligned}
 $$
 Les critères d'arrêt 1 (région de confiance) et 2 (contrainte activée) se \textbf{fusionnent en un seul}: le pas sort de la boîte $[\ell^{\rm eff}, u^{\rm eff}]$.
 

@@ -190,15 +190,11 @@ De plus, par hypothèse,
 $$
 |x_k-x^*| < \epsilon \leq \frac{2k_2}{k_1}.
 $$
-Par conséquent
+Posons $c := \frac{k_1}{2k_2} |x_0-x^*| < 1$. Par récurrence, $|x_k-x^*| \leq |x_0-x^*|$, d'où
 $$
-|x_k-x^*| \frac{k_1}{2k_2} < 1
+|x_{k+1}-x^*| \leq \frac{k_1}{2k_2} |x_k-x^*|\, |x_k-x^*| \leq c\, |x_k - x^*|
 $$
-et
-$$
-|x_{k+1}-x^*| < |x_k - x^*|.
-$$
-La méthode converge donc.
+et $|x_k-x^*| \leq c^k |x_0-x^*| \rightarrow 0$: la méthode converge.
 \end{proof}
 
 \end{frame}
@@ -268,7 +264,7 @@ Nous avons
 
 \mbox{}
 
-Comme pour la méthode de Newton, on va chercher un itéré annulant la dérivée du modèle, celle-ci coïncidant à la dérivée de la fonction à cet itéré, soit
+Comme pour la méthode de Newton, on va chercher un itéré annulant la dérivée du modèle, celle-ci interpolant la dérivée de la fonction en $x_{k-1}$ et $x_k$, soit
 $$
 0 = m'(x_{k+1}) = f'(x_k) + \frac{f'(x_{k-1}) - f'(x_k)}{x_{k-1}-x_k}(x_{k+1}-x_k)
 $$

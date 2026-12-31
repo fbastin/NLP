@@ -147,7 +147,7 @@ $$
 \begin{frame}
 \frametitle{Développement de Taylor au deuxième ordre}
 
-Si $f \in C^1$ sur $Y$, alors $\forall x, y \in Y$,
+Si $f \in C^2$ sur $Y$, alors $\forall x, y \in Y$,
 $$
 f(y) = f(x) + \nabla_x f(x)^T(y-x) + \frac{1}{2}(y-x)^T\nabla^2_{xx} f(x)(y-x) + o(\| y - x \|^2).
 $$
@@ -233,7 +233,7 @@ Le résultat suit en faisant tendre $t$ vers 0.
 
 \begin{defn}[Direction réalisable]
 Soient $X \subseteq \RR^n$ et $f: X \rightarrow \RR \in C^1$.
-Étant donné $x \in X$, $d \in \RR^n$ est une direction réalisable en $x$ s'il existe un scalaire $\alpha_{\max}$ tel que $x + \alpha d \in X$  pour tout $\alpha \in [0, \alpha_{\max}]$. 
+Étant donné $x \in X$, $d \in \RR^n$ est une direction réalisable en $x$ s'il existe un scalaire $\alpha_{\max} > 0$ tel que $x + \alpha d \in X$  pour tout $\alpha \in [0, \alpha_{\max}]$. 
 \end{defn}
 
 \begin{lem}[Direction de descente]
@@ -274,7 +274,7 @@ Si $x^*$ est un minimum local de $f$ sur $X$, alors pour toute direction $d \in 
 \end{thm}
 
 \begin{proof}
-Comme $d$ est une direction réalisable, il existe $\alpha_{\max}$ tel que pour tout $\alpha \in [0,\alpha_{\max}]$, le point $x(\alpha) = x^* + \alpha d \in X$.
+Comme $d$ est une direction réalisable, il existe $\alpha_{\max} > 0$ tel que pour tout $\alpha \in [0,\alpha_{\max}]$, le point $x(\alpha) = x^* + \alpha d \in X$.
 
 Définissons $g(\alpha) = f(x(\alpha))$, $0\leq \alpha \leq \alpha_{\max}$. $g$ a un minimum local en $\alpha = 0$, et en vertu du développement de Taylor autour de 0,
 $$
@@ -364,9 +364,15 @@ $\forall x \in \RR^n$ (et $x \ne 0$), $x^TAx \geq 0$ ($> 0$)
 \item
 toutes les valeurs propres sont non-négatives (positives)
 \item
-les déterminants de tous les mineurs principaux sont non-négatifs (positifs)
+tous les mineurs principaux sont non-négatifs (positifs)
 \end{enumerate}
 \end{thm}
+
+\mbox{}
+
+Dans le cas défini positif, il suffit de vérifier que les mineurs principaux \textbf{dominants} sont positifs.
+Ce n'est pas vrai dans le cas semi-défini: les mineurs principaux dominants de
+$\begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix}$ valent tous deux 0, mais la matrice n'est pas semi-définie positive.
 
 \end{frame}
 
@@ -374,7 +380,9 @@ les déterminants de tous les mineurs principaux sont non-négatifs (positifs)
 \frametitle{Mineurs principaux}
 
 Considérons une matrice $A \in \RR^{n \times n}$.
-$B_i$ est le $i^e$ mineur principal de $A$ si $B$ est une matrice de dimension $i \times i$, et $B(p,q) = A(p,q)$, $p = 1,\ldots,i$, $q = 1,\ldots,i$.
+Un mineur principal de $A$ est le déterminant d'une sous-matrice obtenue en conservant les lignes et les colonnes d'un même sous-ensemble d'indices.
+
+Le $i^e$ mineur principal \textbf{dominant} est $\det(B_i)$, où $B_i$ est la matrice de dimension $i \times i$ telle que $B_i(p,q) = A(p,q)$, $p,q = 1,\ldots,i$:
 
 \[
 \left(
@@ -426,7 +434,7 @@ f(x + \tau d) = f(x) + \tau \nabla f(x)^T  d + \frac{\tau^2}{2} d^T \nabla^2 f(x
 $$
 Comme $\nabla f(x) = 0$, nous avons
 $$
-f(x + \tau d) - f(x) = \tau^2 d^T \nabla^2 f(x) d + o(\| \tau d \|^2)
+f(x + \tau d) - f(x) = \frac{\tau^2}{2} d^T \nabla^2 f(x) d + o(\| \tau d \|^2)
 $$
 \end{proof}
 
@@ -440,7 +448,7 @@ Supposons par contradiction que $\nabla^2 f(x)$ n'est pas semi-définie positive
 
 Pour $\tau > 0$ suffisamment petit, $x + \tau y \in \cB(x, \epsilon)$ et
 $$
-\tau^2 y^T \nabla^2 f(x) y + o(\| \tau y \|^2) < 0
+\frac{\tau^2}{2} y^T \nabla^2 f(x) y + o(\| \tau y \|^2) < 0
 $$
 Dès lors,
 $$
@@ -477,7 +485,7 @@ Pour $\epsilon > 0$ suffisamment petit, $(-\epsilon/2, -\epsilon/2) \in \cB(x,\e
 \begin{thm}
 Soient $X \subseteq \RR^n$ un ensemble ouvert et $f \in C^2$ sur $X$.
 Si $\nabla f(x^*) = 0$ et $\nabla^2 f(x^*)$ est une matrice definie positive, alors il existe un $\epsilon > 0$ suffisamment petit tel que $f(x^*) < f(x)$ pour
-tout $x \in \cB (x^*, \epsilon)$.
+tout $x \in \cB (x^*, \epsilon)$, $x \ne x^*$.
 \end{thm}
 
 \begin{proof}
@@ -564,7 +572,7 @@ Ainsi,
 f(x^* + \tau d) - f(x^*) &= \frac{\tau^2}{2} d^T \nabla^2 f(x^*) d + o(\| \tau d \|^2 ) \\
 & \geq \frac{\tau^2}{2} \lambda_{\min} \|d\|^2 + o(\| \tau d \|^2 )
 \end{align*}
-Il suit que pour $\tau > 0$ suffisamment petit, $x^* + \tau d \in \cB(x^*, \epsilon)$ et $f(x^* + \tau d) - f(x^*) > 0$ ou $f(x^* + \tau d) > f(x^*)$.
+Prenons $\|d\| = 1$. Le reste est $o(\tau^2)$ uniformément en $d$: il existe donc $\epsilon > 0$, indépendant de $d$, tel que $f(x^* + \tau d) > f(x^*)$ pour tout $\tau \in (0,\epsilon)$. Or, tout $x \in \cB(x^*, \epsilon)$, $x \ne x^*$, s'écrit $x^* + \tau d$ avec $\tau = \|x-x^*\|$.
 \end{proof}
 
 \begin{coro}
@@ -616,7 +624,7 @@ L'intérêt de ce résultat en optimisation est que si une fonction est convexe,
 \frametitle{Caractérisations équivalentes}
 
 \begin{thm}
-Soit $f: X \subseteq \RR^n$, $f \in C^2$, $X$ ouvert. Les affirmations suivantes sont équivalentes
+Soit $f: X \subseteq \RR^n \rightarrow \RR$, $f \in C^2$, $X$ ouvert et convexe. Les affirmations suivantes sont équivalentes
 \begin{enumerate}[(i)]
 	\item $f$ est convexe;
 	\item $\forall x, y \in X$, $f(y) \geq f(x) + \nabla f(x)^T(y-x)$;
@@ -677,7 +685,7 @@ et comme $\nabla f(x^*) = 0$, $f(y) \geq f(x^*)$.
 \begin{frame}
 \frametitle{Convexité stricte}
 
-Soit $f: X \subseteq \RR^n$, $f \in C^2$, $X$ ouvert. $f$ est strictement convexe ssi
+Soit $f: X \subseteq \RR^n \rightarrow \RR$, $f \in C^2$, $X$ ouvert et convexe. $f$ est strictement convexe ssi
 $$
 \forall x, y \in X \mbox{ tels que } x \ne y, f(y) > f(x) + \nabla f(x)^T(y-x).
 $$
@@ -800,7 +808,7 @@ sinon, soit $x_{k+1} \in A(x_k)$.
 Poser $k \leftarrow k + 1$ et recommencer. %répéter le processus.
 \end{itemize}
 Supposons que la suite de points $\{ x_k \}$ générés par l'algorithme est contenue dans un sous-ensemble compact de $X$ et qu'il existe une fonction continue $z$ par rapport à laquelle $A$ est un algorithme de descente.
-Sous ces conditions, si la multi application $A$ est fermée aux points appartenant à $X^*$, alors
+Sous ces conditions, si la multi application $A$ est fermée aux points \textbf{n'appartenant pas} à $X^*$, alors
 \begin{enumerate}
 \item
 soit l'algorithme s'arrête après un nombre fini d'itérations sur un point de $X^*$,
@@ -947,7 +955,7 @@ Soit $f \in C^1$ la fonction à minimiser, et $\delta > 0$ le niveau de toléran
 Poser $k = 0$ et choisir une solution initiale $x_0$.
 \item[Étape 1]
 Arrêt si $\| \nabla f(x_k) \| < \delta$ et poser $x^* := x_{k}$.
-\item[Étape 1]
+\item[Étape 2]
 Calculer $\alpha^* \in \arg\min_{\alpha \geq 0} f(x_k - \alpha \nabla f(x_k))$.\\
 Poser $x_{k+1} = x_k - \alpha^* \nabla f(x^k)$, $k \leftarrow k+1$.\\
 Retour à l'étape 1.
@@ -1007,7 +1015,7 @@ Si $\nabla f(x^*) \ne 0$, $-\nabla f(x^*)$ est une direction de descente, et cet
 \begin{lem}[Déplacement en zig-zag]
 Si $x_{k + 1} = x_k - \alpha_k \nabla f ( x_k )$ où $\alpha_k$ est tel que
 $$
-f(x_k) - \alpha_k \nabla f(x_k) = \min_{\alpha \geq 0} f(x_k - \alpha \nabla f(x_k))
+f(x_k - \alpha_k \nabla f(x_k)) = \min_{\alpha \geq 0} f(x_k - \alpha \nabla f(x_k))
 $$
 alors $\nabla f(x_{k+1})^T\nabla f(x_k) = 0$.
 \end{lem}
@@ -1130,7 +1138,7 @@ Une première approche consiste à fixer une valeur maximale de la longueur du p
 
 \begin{enumerate}
 \item
-Soit $\alpha_{\mbox{init}} > 0$. Poser $\alpha_{(0)} = \alpha_{\mbox{init}}$ et $\ell = 1$.
+Soit $\alpha_{\mbox{init}} > 0$. Poser $\alpha_{(0)} = \alpha_{\mbox{init}}$ et $\ell = 0$.
 \item
 Tant que $f(x_k + \alpha_{(\ell)} d_k ) \geq f(x_k)$, répéter
 \begin{itemize}
@@ -1165,10 +1173,10 @@ Ceci aura aussi pour effet de prévenir des pas trop grands.
 La procédure de backtracking devient
 \begin{enumerate}
 	\item
-	Soit $\alpha_{\mbox{init}} > 0$. Poser $\alpha_{(0)} = \alpha_{\mbox{init}}$ et $\ell = 1$.
+	Soit $\alpha_{\mbox{init}} > 0$. Poser $\alpha_{(0)} = \alpha_{\mbox{init}}$ et $\ell = 0$.
 	\item
 	Tant que
-	$f(x_k + \alpha_k d_k ) > f(x_k) + \alpha_k \beta \nabla f(x_k)^T d_k$, répéter
+	$f(x_k + \alpha_{(\ell)} d_k ) > f(x_k) + \alpha_{(\ell)} \beta \nabla f(x_k)^T d_k$, répéter
 	\begin{itemize}
 		\item 
 		poser $\alpha_{(\ell+1)} = \kappa \alpha_{(\ell)}$, avec $\kappa \in (0, 1)$ fixé,
@@ -1222,12 +1230,17 @@ Considérons par exemple la fonction $f(x) = x^2$ et $x_{0} = 2$. Prenons $d_k =
 \frametitle{Convergence de la recherche linéaire avec Armijo}
 
 \begin{thm}%[Convergence de la méthode de recherche linéaire avec pas d'Armijo]
-Supposons que $f(x) \in C^1$ et que $\nabla f(x)$ est lipschitzienne sur $\RR^n$.
+Supposons que $f(x) \in C^1$, que $\nabla f(x)$ est lipschitzienne sur $\RR^n$, et qu'il existe des constantes $\eta, \zeta > 0$ telles que, pour tout $k$,
+$$
+-\nabla f(x_k)^T d_k \geq \eta \| \nabla f(x_k) \| \| d_k \|
+\quad \mbox{et} \quad
+\| d_k \| \geq \zeta \| \nabla f(x_k) \|.
+$$
 Alors, pour les itérés générés par la méthode de recherche linéaire avec pas d'Armijo par backtracking, une des trois situations suivantes a lieu:
 \begin{enumerate}
 \item
 $
-\nabla f_k(x) = 0
+\nabla f(x_k) = 0
 $ après un nombre fini d'itérations 
 \item
 $\lim_{k \rightarrow \infty} f(x_k) = -\infty$
@@ -1236,6 +1249,9 @@ $\lim_{k \rightarrow \infty} \nabla f(x_k) = 0$
 \end{enumerate}
 
 \end{thm}
+
+La première condition empêche $d_k$ de devenir orthogonale au gradient; sans elle, le résultat est faux.
+Les deux sont satisfaites par $d_k = -\nabla f(x_k)$, avec $\eta = \zeta = 1$.
 
 \end{frame}
 

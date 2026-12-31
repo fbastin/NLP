@@ -184,7 +184,7 @@ f(x) = x^4 \cos{\frac{1}{x}} +2x^4 = x^4 \left( 2 + \cos \frac{1}{x} \right), \q
 \begin{columns}[c]
 \begin{column}{0.52\textwidth}
 \small
-$f(x) \in C^2$ (deux fois continûment différentiable) et est comprise entre $x^4$ et $3x^4$: elle a un minimum local strict en $x^* = 0$.
+$f$ est deux fois dérivable (mais pas $C^2$: $f''$ n'a pas de limite en 0) et est comprise entre $x^4$ et $3x^4$: elle a un minimum local strict en $x^* = 0$.
 
 \medskip
 
@@ -290,9 +290,9 @@ On fixe un point de départ $x_0$ et on génère une séquence de points $x_1$, 
 Poser $k = 0$, et calculer $f(x_0)$. Tant qu'une condition d'arrêt n'est pas satisfaite, répéter
 \begin{enumerate}
 \item
-Poser $k := k+1$.
+Déterminer une solution candidate $x_{k+1}$, et calculer $f(x_{k+1})$.
 \item
-Déterminer une solution candidate $x_{k+1}$, et calculer $f_(x_{k+1})$.
+Poser $k := k+1$.
 \end{enumerate}
 
 \mbox{}

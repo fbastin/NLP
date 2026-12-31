@@ -72,11 +72,11 @@ Une fonction est dite \textcolor{blue}{unimodale} si elle possède un seul mode,
 \begin{frame}
 
 \begin{defn}[Fonction unimodale -- version maximisation]
-Une fonction $f(x)$ est une fonction unimodale si pour une certaine valeur $m$, elle est monotement croissante pour $x \leq m$ et monotonement décroissante pour $x \geq m$. Dans ce cas, la valeur maximale de $f(x)$ est $f(m)$ et il n'y a pas d'autres maximums locaux.
+Une fonction $f(x)$ est une fonction unimodale si pour une certaine valeur $m$, elle est strictement croissante pour $x \leq m$ et strictement décroissante pour $x \geq m$. Dans ce cas, la valeur maximale de $f(x)$ est $f(m)$ et il n'y a pas d'autres maximums locaux.
 \end{defn}
 
 \begin{defn}[Fonction unimodale -- version minimisation]
-	Une fonction $f(x)$ est une fonction unimodale si pour une certaine valeur $m$, elle est monotement décroissante pour $x \leq m$ et monotonement croissante pour $x \geq m$. Dans ce cas, la valeur mimimale de $f(x)$ est $f(m)$ et il n'y a pas d'autres minimums locaux.
+	Une fonction $f(x)$ est une fonction unimodale si pour une certaine valeur $m$, elle est strictement décroissante pour $x \leq m$ et strictement croissante pour $x \geq m$. Dans ce cas, la valeur mimimale de $f(x)$ est $f(m)$ et il n'y a pas d'autres minimums locaux.
 \end{defn}
 
 \mbox{}
@@ -162,7 +162,7 @@ $d_k$: longueur de l'intervalle après avoir utilisé $k$ points d'évaluation
 
 La suite $F_k$ des nombres de Fibonacci récursivement comme:
 \begin{align*}
-& F_0 = 0, \quad F_1 = 1 \\
+& F_0 = 1, \quad F_1 = 1 \\
 & F_n = F_{n-1} + F_{n-2},\ n \geq 2.
 \end{align*}
 
@@ -205,11 +205,11 @@ $$
 
 Il est aussi possible de montrer (formule de Binet) que
 $$
-F_n = \frac{1}{\sqrt{5}}(\tau^n - (1-\tau)^n) 
+F_n = \frac{1}{\sqrt{5}}\left(\tau^{n+1} - (1-\tau)^{n+1}\right)
 $$
 de sorte que
 $$
-\lim_{n \rightarrow \infty} \frac{F_{n+1}}{F_n} = \frac{\tau^{n+1}}{\tau^n} = \tau
+\lim_{n \rightarrow \infty} \frac{F_{n+1}}{F_n} = \lim_{n \rightarrow \infty} \frac{\tau^{n+2}}{\tau^{n+1}} = \tau
 $$
 comme $(1-\tau)^n \rightarrow 0$ quand $n \rightarrow \infty$. Il n'est plus nécessaire ici de supposer en partant que la limite existe.
 
@@ -380,7 +380,7 @@ de chaque extrémité en considérant que $N \rightarrow \infty$.
 \mbox{}
 
 Par conséquent les deux premiers points sont choisis symétriquement à
-une distance $\tau$ de chaque extrémité:
+une distance $\frac{1}{\tau}d_1$ de chaque extrémité:
 \begin{align*}
 x_G &= x_{\max} - \frac{1}{\tau} d_1 \\
 x_D &= x_{\min} + \frac{1}{\tau} d_1
@@ -498,7 +498,7 @@ La suite des longueurs des intervalles converge vers 0.
 
 La convergence est linéaire avec un rapport de convergence de $\frac{1}{2}$:
 $$
-\lim_{k \rightarrow \infty} \frac{\frac{L_0}{2^k+1}-0}{\frac{L_0}{2^k}-0} = \frac{1}{2}
+\lim_{k \rightarrow \infty} \frac{\frac{L_0}{2^{k+1}}-0}{\frac{L_0}{2^k}-0} = \frac{1}{2}
 $$
 
 \end{frame}
