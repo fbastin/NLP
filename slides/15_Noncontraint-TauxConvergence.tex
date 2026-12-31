@@ -1,0 +1,1429 @@
+\documentclass[t,usepdftitle=false,aspectratio=169]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usetheme{Singapore}
+\usepackage{xcolor}
+\setbeamertemplate{footline}[frame number]
+
+\title[IFT6515]{IFT 6515\\Fonctions à plusieurs variables\\Optimisation sans contraintes\\Taux de convergence}
+\author[Fabian Bastin]{Fabian Bastin\\DIRO\\Université de Montréal}
+\date{}
+
+\usepackage{enumerate}
+\usepackage[francais]{babel}
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+\newtheorem{defn}{Définition}
+\newtheorem{lem}{Lemme}
+\newtheorem{thm}{Théorème}
+\newtheorem{coro}{Corollaire}
+
+\def\red{\color{red}}
+\def\blue{\color{blue}}
+
+\def\RR{\mathbb{R}}
+
+\begin{document}
+\frame{\titlepage}
+
+% ------------------------------------------------------------------------------
+% Définitions
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Motivations}
+
+Les résultats de convergence globale vus jusqu'ici disent {\blue si} une méthode approche un point critique, pas {\blue à quelle vitesse}.
+
+\mbox{}
+
+Nombre d'itérations pour faire passer l'erreur de $10^{-1}$ à $10^{-8}$:
+\begin{center}
+\begin{tabular}{l|c|r}
+Convergence & $\| x_{k+1} - x^* \|$ & Itérations \\ \hline
+linéaire & $0.9\, \| x_k - x^* \|$ & 153 \\
+linéaire & $0.5\, \| x_k - x^* \|$ & 24 \\
+linéaire & $0.1\, \| x_k - x^* \|$ & 7 \\
+superlinéaire & $\| x_k - x^* \|^{1.618}$ & 5 \\
+quadratique & $\| x_k - x^* \|^2$ & 3
+\end{tabular}
+\end{center}
+
+\mbox{}
+
+{\blue Objectif}: établir le taux des méthodes déjà vues (plus forte pente, Newton, quasi-Newton, Newton tronqué, gradient conjugué) et les hypothèses dont il dépend.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Notations}
+
+Nous considérons
+$$
+\min_{x \in \RR^n} f(x),
+$$
+une suite d'itérés $x_k \rightarrow x^*$, avec $\nabla f(x^*) = 0$ et $x_k \ne x^*$ pour tout $k$.
+Nous posons
+\begin{align*}
+e_k & = x_k - x^* & \mbox{(erreur)} \\
+g_k & = \nabla f(x_k) & \mbox{(gradient)} \\
+H(x) & = \nabla^2 f(x), \quad H_k = H(x_k), \quad H_* = H(x^*) & \mbox{(matrices hessiennes)}
+\end{align*}
+
+$\| \cdot \|$ est la norme euclidienne, ou la norme matricielle qui en découle.
+Pour $B \succ 0$, $\| x \|_B = \sqrt{x^T B x}$ et
+$$
+\kappa(B) = \frac{\lambda_{\max}(B)}{\lambda_{\min}(B)}
+$$
+est le conditionnement de $B$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Taux de convergence}
+
+\begin{defn}
+La convergence de $\{ x_k \}$ vers $x^*$ est
+\begin{itemize}
+\item
+{\blue linéaire} s'il existe $r \in (0,1)$ tel que
+$\| e_{k+1} \| \leq r \| e_k \|$ pour tout $k$ assez grand;
+\item
+{\blue superlinéaire} si
+$\displaystyle \lim_{k \rightarrow \infty} \frac{\| e_{k+1} \|}{\| e_k \|} = 0$;
+\item
+{\blue quadratique} s'il existe $M > 0$ tel que
+$\| e_{k+1} \| \leq M \| e_k \|^2$ pour tout $k$ assez grand.
+\end{itemize}
+\end{defn}
+
+\begin{itemize}
+\item
+Quadratique $\Rightarrow$ superlinéaire $\Rightarrow$ linéaire.
+\item
+Par rapport à l'ordre de convergence déjà défini, nous demandons une borne sur le rapport, sans exiger que sa limite existe.
+\item
+Comme les normes de $\RR^n$ sont équivalentes, les convergences superlinéaire et quadratique ne dépendent pas de la norme choisie.
+{\red La convergence linéaire en dépend}.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence R-linéaire}
+
+Les définitions précédentes comparent deux erreurs successives: ce sont des taux Q (\textit{quotient}).
+
+\begin{defn}
+La convergence est {\blue R-linéaire} (\textit{root}) s'il existe $C > 0$ et $r \in (0,1)$ tels que
+$$
+\| e_k \| \leq C r^k \quad \mbox{pour tout } k.
+$$
+\end{defn}
+
+{\blue Exemple.}
+La suite
+$$
+x_k = \begin{cases} 1 + 2^{-k} & \mbox{si $k$ est pair,} \\ 1 + 4^{-k} & \mbox{sinon,} \end{cases}
+$$
+converge R-linéairement vers 1, mais pas Q-linéairement: $\| e_{k+1} \| / \| e_k \| \rightarrow \infty$ pour $k$ impair.
+
+Une convergence Q-linéaire est R-linéaire, avec le même $r$.
+La convergence R-linéaire, elle, ne dépend pas de la norme.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Erreur, gradient et valeur de la fonction}
+
+En pratique $\| e_k \|$ est inconnue; on observe $\| g_k \|$ et $f(x_k)$.
+
+\begin{lem}\label{lem:equiv}
+Soit $f \in C^2$ autour de $x^*$, avec $\nabla f(x^*) = 0$ et $H_* \succ 0$.
+Il existe $0 < m \leq M$ et une boule $V$ centrée en $x^*$ tels que, pour tout $x \in V$,
+\begin{align*}
+m \| x - x^* \| \leq \| & \nabla f(x) \| \leq M \| x - x^* \| \\
+\frac{m}{2} \| x - x^* \|^2 \leq f(& x) - f(x^*) \leq \frac{M}{2} \| x - x^* \|^2
+\end{align*}
+\end{lem}
+
+{\blue Preuve.}
+Par continuité, il existe $V$ sur laquelle $mI \preceq H(x) \preceq MI$.
+Comme $V$ est convexe, $\nabla f(x) = \int_0^1 H(x^* + t(x-x^*))(x-x^*)\, dt$.
+D'où $\| \nabla f(x) \| \leq M \| x-x^* \|$, et $m \| x-x^* \|^2 \leq (x-x^*)^T \nabla f(x) \leq \|x-x^*\| \| \nabla f(x) \|$.
+La seconde ligne suit du développement de Taylor à l'ordre 2 en $x^*$.
+\qed
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Erreur, gradient et valeur de la fonction (suite)}
+
+\begin{coro}
+Sous les hypothèses du lemme~\ref{lem:equiv}, avec $x_k \rightarrow x^*$:
+\begin{enumerate}
+\item
+$\{ x_k \}$ converge superlinéairement (quadratiquement) vers $x^*$ si et seulement si $\{ g_k \}$ converge superlinéairement (quadratiquement) vers 0;
+\item
+si $f(x_{k+1}) - f(x^*) \leq r^2 \left( f(x_k) - f(x^*) \right)$ avec $r \in (0,1)$, alors $\{ x_k \}$ converge R-linéairement, avec le taux $r$.
+\end{enumerate}
+\end{coro}
+
+{\blue Preuve.}
+\begin{enumerate}
+\item
+Le lemme donne
+$$
+\frac{m}{M} \frac{\| e_{k+1} \|}{\| e_k \|} \leq \frac{\| g_{k+1} \|}{\| g_k \|} \leq \frac{M}{m} \frac{\| e_{k+1} \|}{\| e_k \|},
+$$
+et de même avec $\| e_k \|^2$ et $\| g_k \|^2$ aux dénominateurs, à des constantes près.
+\item
+$\frac{m}{2} \| e_k \|^2 \leq f(x_k) - f(x^*) \leq C r^{2k}$, et on prend la racine.
+\qed
+\end{enumerate}
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Plus forte pente
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Plus forte pente: cas quadratique}
+
+Soit $f(x) = \frac{1}{2} x^T B x + b^T x + a$, avec $B \succ 0$.
+Alors
+$$
+g_k = B x_k + b = B e_k, \qquad f(x_k) - f(x^*) = \frac{1}{2} \| e_k \|_B^2.
+$$
+La minimisation exacte de $f(x_k - \alpha g_k)$ donne $\alpha_k = (g_k^T g_k) / (g_k^T B g_k)$.
+
+\begin{lem}
+$$
+\| e_{k+1} \|_B^2 = \left( 1 - \frac{(g_k^T g_k)^2}{(g_k^T B g_k)(g_k^T B^{-1} g_k)} \right) \| e_k \|_B^2
+$$
+\end{lem}
+
+{\blue Preuve.}
+De $e_{k+1} = e_k - \alpha_k g_k$ et $B e_k = g_k$,
+$$
+\| e_{k+1} \|_B^2 = \| e_k \|_B^2 - 2 \alpha_k g_k^T g_k + \alpha_k^2 g_k^T B g_k
+= \| e_k \|_B^2 - \frac{(g_k^T g_k)^2}{g_k^T B g_k},
+$$
+et $\| e_k \|_B^2 = e_k^T B e_k = g_k^T B^{-1} g_k$.
+\qed
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Inégalité de Kantorovitch}
+
+\begin{lem}
+Soit $B \succ 0$, de valeurs propres $0 < \lambda_1 \leq \ldots \leq \lambda_n$. Pour tout $y \ne 0$,
+$$
+\frac{(y^T y)^2}{(y^T B y)(y^T B^{-1} y)} \geq \frac{4 \lambda_1 \lambda_n}{(\lambda_1 + \lambda_n)^2}.
+$$
+\end{lem}
+
+{\blue Preuve.}
+Pour toute valeur propre $\lambda$ de $B$, $(\lambda - \lambda_1)(\lambda_n - \lambda) \geq 0$. En divisant par $\lambda$, $\lambda + \lambda_1 \lambda_n / \lambda \leq \lambda_1 + \lambda_n$.
+Dès lors $B + \lambda_1 \lambda_n B^{-1} \preceq (\lambda_1 + \lambda_n) I$, et
+$$
+y^T B y + \lambda_1 \lambda_n\, y^T B^{-1} y \leq (\lambda_1 + \lambda_n)\, y^T y.
+$$
+Or $2 \sqrt{uv} \leq u + v$ pour $u, v \geq 0$. Il suffit donc d'élever au carré
+$$
+2 \sqrt{\lambda_1 \lambda_n (y^T B y)(y^T B^{-1} y)} \leq (\lambda_1 + \lambda_n)\, y^T y.
+\eqno{\hbox{\qedsymbol}}
+$$
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Plus forte pente: taux dans le cas quadratique}
+
+\begin{thm}[théorème 3.3, Nocedal \& Wright]
+La méthode de plus forte pente avec recherche linéaire exacte, appliquée à la fonction quadratique précédente, satisfait
+$$
+\| x_{k+1} - x^* \|_B \leq \frac{\lambda_n - \lambda_1}{\lambda_n + \lambda_1} \| x_k - x^* \|_B
+= \frac{\kappa(B) - 1}{\kappa(B) + 1} \| x_k - x^* \|_B.
+$$
+\end{thm}
+
+{\blue Preuve.}
+Les deux lemmes donnent
+$$
+\| e_{k+1} \|_B^2 \leq \left( 1 - \frac{4 \lambda_1 \lambda_n}{(\lambda_1 + \lambda_n)^2} \right) \| e_k \|_B^2
+= \left( \frac{\lambda_n - \lambda_1}{\lambda_n + \lambda_1} \right)^2 \| e_k \|_B^2.
+\eqno{\hbox{\qedsymbol}}
+$$
+
+\begin{itemize}
+\item
+Convergence linéaire {\blue en norme $\| \cdot \|_B$}, et pour $f(x_k) - f(x^*)$ avec le taux au carré.
+\item
+Si $\kappa(B) = 1$, une seule itération suffit. Si $\kappa(B)$ est grand, le taux est proche de 1.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{La borne est atteinte}
+
+\begin{columns}[T]
+\begin{column}{0.47\textwidth}
+Soit
+$$
+f(x) = \frac{1}{2} \left( x_1^2 + \kappa x_2^2 \right), \quad
+x_0 = \begin{pmatrix} \kappa \\ 1 \end{pmatrix}.
+$$
+Alors $g_0 = (\kappa, \kappa)^T$, $\alpha_0 = \frac{2}{1+\kappa}$ et, par récurrence,
+$$
+x_k = \left( \frac{\kappa-1}{\kappa+1} \right)^k \begin{pmatrix} \kappa \\ (-1)^k \end{pmatrix}.
+$$
+\end{column}
+\begin{column}{0.5\textwidth}
+\begin{center}
+\begin{tikzpicture}[scale=0.72]
+\foreach \a/\b in {4.472/2.236,2.683/1.342,1.610/0.805,0.966/0.483}
+  \draw[gray] (0,0) ellipse (\a cm and \b cm);
+\draw[blue,thick,-{Stealth[length=4pt]}] (4,1) -- (2.4,-0.6);
+\draw[blue,thick,-{Stealth[length=4pt]}] (2.4,-0.6) -- (1.44,0.36);
+\draw[blue,thick,-{Stealth[length=4pt]}] (1.44,0.36) -- (0.864,-0.216);
+\draw[blue,thick] (0.864,-0.216) -- (0.518,0.130) -- (0.311,-0.078);
+\fill (4,1) circle (2pt) node[right] {$x_0$};
+\fill (2.4,-0.6) circle (2pt) node[below] {$x_1$};
+\fill (1.44,0.36) circle (2pt) node[above] {$x_2$};
+\fill[red] (0,0) circle (2.5pt) node[left] {$x^*$};
+\end{tikzpicture}
+
+$\kappa = 4$, taux $0.6$
+\end{center}
+\end{column}
+\end{columns}
+
+\bigskip
+
+L'erreur est multipliée à chaque itération par exactement $\frac{\kappa-1}{\kappa+1}$: le théorème ne peut pas être amélioré.
+On retrouve le zig-zag: $g_{k+1}^T g_k = 0$, et les directions $g_k$ alternent entre $(1,1)$ et $(1,-1)$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Coût en itérations}
+
+Pour réduire $\| e_k \|_B$ d'un facteur $\varepsilon$, il suffit que
+$$
+k \geq \frac{\ln(1/\varepsilon)}{\ln \frac{\kappa+1}{\kappa-1}} \approx \frac{\kappa}{2} \ln \frac{1}{\varepsilon}.
+$$
+
+Avec $\varepsilon = 10^{-6}$:
+\begin{center}
+\begin{tabular}{r|c|r}
+$\kappa$ & Taux $\frac{\kappa-1}{\kappa+1}$ & Itérations \\ \hline
+$10$ & $0.8182$ & 69 \\
+$100$ & $0.9802$ & 691 \\
+$1\,000$ & $0.9980$ & 6\,908 \\
+$10\,000$ & $0.9998$ & 69\,078
+\end{tabular}
+\end{center}
+
+\mbox{}
+
+Le nombre d'itérations est {\red proportionnel au conditionnement}.
+Or un changement d'échelle des variables suffit à changer $\kappa$: la plus forte pente dépend du choix des unités.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Plus forte pente: cas général}
+
+\begin{thm}[d'après le théorème 3.4, Nocedal \& Wright]
+Soit $f \in C^2$, et supposons que les itérés de la plus forte pente avec recherche linéaire exacte convergent vers $x^*$, où $H_* \succ 0$ a pour valeurs propres $\lambda_1 \leq \ldots \leq \lambda_n$.
+Alors
+$$
+\limsup_{k \rightarrow \infty} \frac{f(x_{k+1}) - f(x^*)}{f(x_k) - f(x^*)} \leq \left( \frac{\lambda_n - \lambda_1}{\lambda_n + \lambda_1} \right)^2.
+$$
+\end{thm}
+
+\mbox{}
+
+{\blue Idée.}
+Près de $x^*$, $f$ se comporte comme la fonction quadratique de matrice $H_*$.
+Le pas exact fait au moins aussi bien que le pas que l'on calculerait avec $H_*$, auquel le théorème précédent s'applique, à un terme d'erreur près.
+
+\mbox{}
+
+Le taux de la plus forte pente est donc fixé par le conditionnement de la {\blue matrice hessienne à la solution}.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Plus forte pente: preuve du cas général}
+
+Notons $r_* = \frac{\lambda_n-\lambda_1}{\lambda_n+\lambda_1}$.
+Comme $f \in C^2$ et $\nabla f(x^*) = 0$,
+$$
+g_k = H_* e_k + o(\| e_k \|), \qquad
+f(x) - f(x^*) = \frac{1}{2} \| x - x^* \|_{H_*}^2 + o(\| x-x^* \|^2).
+$$
+Soient $v_k = H_* e_k$ et $\hat{\alpha}_k = \frac{v_k^T v_k}{v_k^T H_* v_k} \in \left[ \frac{1}{\lambda_n}, \frac{1}{\lambda_1} \right]$, le pas exact pour le modèle quadratique.
+\begin{itemize}
+\item
+Le théorème du cas quadratique donne $\| e_k - \hat{\alpha}_k v_k \|_{H_*}^2 \leq r_*^2 \| e_k \|_{H_*}^2$.
+\item
+Le point $\hat{x} = x_k - \hat{\alpha}_k g_k$ vérifie $\hat{x} - x^* = e_k - \hat{\alpha}_k v_k + o(\| e_k \|)$, puisque $\hat{\alpha}_k$ est borné.
+Ainsi $\| \hat{x} - x^* \|_{H_*}^2 \leq r_*^2 \| e_k \|_{H_*}^2 + o(\| e_k \|^2)$.
+\item
+La recherche linéaire est exacte, donc $f(x_{k+1}) \leq f(\hat{x})$, et
+$$
+f(x_{k+1}) - f(x^*) \leq r_*^2 \left( f(x_k) - f(x^*) \right) + o(\| e_k \|^2).
+$$
+\end{itemize}
+Enfin, $\| e_k \|^2 \leq \frac{2}{m} \left( f(x_k) - f(x^*) \right)$ par le lemme~\ref{lem:equiv}. On divise par $f(x_k) - f(x^*)$.
+\qed
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Sans recherche linéaire exacte: gradient lipschitzien}
+
+Que devient le taux avec un pas plus simple à calculer?
+\begin{lem}
+Si $\nabla f$ est lipschitzienne de constante $L$ sur $\RR^n$, alors, pour tous $x$, $y$,
+$$
+f(y) \leq f(x) + \nabla f(x)^T (y-x) + \frac{L}{2} \| y-x \|^2.
+$$
+\end{lem}
+
+{\blue Preuve.}
+Avec $h = y-x$,
+$$
+f(x+h) - f(x) - \nabla f(x)^T h = \int_0^1 ( \nabla f(x + t h) - \nabla f(x) )^T h\, dt
+\leq L \| h \|^2 \int_0^1 t\, dt.
+\eqno{\hbox{\qedsymbol}}
+$$
+
+Avec $y = x - \frac{1}{L} \nabla f(x)$, le {\blue pas fixe} $\alpha = \frac{1}{L}$ assure la décroissance
+\begin{equation}\label{eq:dec}
+f\left( x - \tfrac{1}{L} \nabla f(x) \right) \leq f(x) - \frac{1}{2L} \| \nabla f(x) \|^2.
+\end{equation}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Forte convexité}
+
+\begin{defn}
+$f \in C^1$ est {\blue fortement convexe} de module $m > 0$ si, pour tous $x$, $y$,
+$$
+f(y) \geq f(x) + \nabla f(x)^T (y-x) + \frac{m}{2} \| y-x \|^2.
+$$
+\end{defn}
+Si $f \in C^2$, cela équivaut à $\nabla^2 f(x) \succeq m I$ pour tout $x$.
+Une telle fonction a un minimiseur unique $x^*$.
+
+\mbox{}
+
+Le membre de droite est minimal en $y = x - \frac{1}{m} \nabla f(x)$. En minimisant chaque membre par rapport à $y$,
+\begin{equation}\label{eq:pl}
+f(x^*) \geq f(x) - \frac{1}{2m} \| \nabla f(x) \|^2.
+\end{equation}
+
+{\blue Interprétation.}
+Le gradient ne peut être petit que si $f(x)$ est proche de $f(x^*)$: il n'y a pas de plateau.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Plus forte pente à pas fixe}
+
+\begin{thm}
+Soit $f$ fortement convexe de module $m$, avec $\nabla f$ lipschitzienne de constante $L$.
+Si $x_{k+1} = x_k - \frac{1}{L} \nabla f(x_k)$, alors, pour tout $x_0$ et tout $k$,
+$$
+f(x_{k}) - f(x^*) \leq \left( 1 - \frac{m}{L} \right)^k \left( f(x_0) - f(x^*) \right).
+$$
+\end{thm}
+
+{\blue Preuve.}
+Par (\ref{eq:dec}) puis (\ref{eq:pl}),
+$$
+f(x_{k+1}) - f(x^*) \leq f(x_k) - f(x^*) - \frac{1}{2L} \| g_k \|^2
+\leq \left( 1 - \frac{m}{L} \right) \left( f(x_k) - f(x^*) \right).
+\eqno{\hbox{\qedsymbol}}
+$$
+
+\begin{itemize}
+\item
+Résultat {\blue global}, où $L/m$ joue le rôle du conditionnement.
+\item
+Backtracking-Armijo ($\beta$, contraction $\tau$): $\alpha_k \geq \underline{\alpha} = \min \{ \alpha_{\mbox{\scriptsize init}}, 2\tau(1-\beta)/L \}$, et l'on obtient de même le taux $1 - 2 m \beta \underline{\alpha} < 1$. {\red La convergence reste linéaire}.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Sans forte convexité: convergence sous-linéaire}
+
+\begin{thm}
+Soit $\nabla f$ lipschitzienne de constante $L$, et $x_{k+1} = x_k - \frac{1}{L} g_k$.
+\begin{enumerate}
+\item
+Si $f$ est minorée par $\underline{f}$, alors $\displaystyle \min_{0 \leq j < k} \| g_j \| \leq \sqrt{ \frac{2L (f(x_0) - \underline{f})}{k} }$.
+\item
+Si $f$ est convexe et admet un minimiseur $x^*$, alors $\displaystyle f(x_k) - f(x^*) \leq \frac{L \| x_0 - x^* \|^2}{2k}$.
+\end{enumerate}
+\end{thm}
+
+{\blue Preuve.}
+\begin{enumerate}
+\item
+On somme (\ref{eq:dec}): $\sum_{j=0}^{k-1} \| g_j \|^2 / (2L) \leq f(x_0) - f(x_k) \leq f(x_0) - \underline{f}$.
+\item
+Par convexité, $f(x_j) \leq f(x^*) + g_j^T e_j$. Avec (\ref{eq:dec}),
+$$
+f(x_{j+1}) - f(x^*) \leq g_j^T e_j - \frac{1}{2L} \| g_j \|^2 = \frac{L}{2} \left( \| e_j \|^2 - \| e_{j+1} \|^2 \right).
+$$
+On somme de $j=0$ à $k-1$; $f(x_j)$ décroît.
+\qed
+\end{enumerate}
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Newton
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Méthode de Newton: convergence locale}
+
+Nous considérons l'itération {\blue pure}, avec un pas unitaire: $x_{k+1} = x_k - H_k^{-1} g_k$.
+
+\begin{thm}[d'après le théorème 3.5, Nocedal \& Wright]
+Soit $f \in C^2$ autour de $x^*$, avec $\nabla f(x^*) = 0$ et $H_*$ inversible.
+Si $x_0$ est suffisamment proche de $x^*$, alors
+\begin{enumerate}
+\item
+l'itération est bien définie et $\{ x_k \}$ converge {\blue superlinéairement} vers $x^*$;
+\item
+si de plus $H$ est lipschitzienne de constante $L$ autour de $x^*$, la convergence est {\blue quadratique}:
+$$
+\| x_{k+1} - x^* \| \leq L \| H_*^{-1} \| \, \| x_k - x^* \|^2.
+$$
+\end{enumerate}
+\end{thm}
+
+\begin{itemize}
+\item
+Le cas univarié déjà démontré supposait $f \in C^3$, ce qui implique $f''$ localement lipschitzienne.
+\item
+$H_* \succ 0$ n'est pas requis: {\red Newton est aussi attiré par les maxima et les points de selle}.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Méthode de Newton: preuve}
+
+{\blue Étape 1: expression de l'erreur.}
+Comme $\nabla f(x^*) = 0$, $g_k = \int_0^1 H(x^* + t e_k) e_k\, dt$, et
+$$
+e_{k+1} = e_k - H_k^{-1} g_k = H_k^{-1} \left( H_k e_k - g_k \right)
+= H_k^{-1} \int_0^1 \left( H(x_k) - H(x^* + t e_k) \right) e_k\, dt.
+$$
+
+{\blue Étape 2: borne sur l'inverse.}
+$H$ est continue et $H_*$ inversible. Il existe donc $\rho > 0$ tel que
+$$
+\| x - x^* \| \leq \rho \ \Rightarrow \ H(x) \mbox{ est inversible et } \| H(x)^{-1} \| \leq 2 \| H_*^{-1} \|.
+$$
+
+{\blue Étape 3: convergence superlinéaire.}
+Soit $\omega(\delta) = \sup \left\{ \| H(x) - H(y) \| \,:\, \| x-x^* \| \leq \delta,\ \| y-x^* \| \leq \delta \right\}$.
+Par continuité, $\omega(\delta) \rightarrow 0$ quand $\delta \rightarrow 0$, et, si $\| e_k \| \leq \rho$,
+$$
+\| e_{k+1} \| \leq 2 \| H_*^{-1} \| \, \omega(\| e_k \|) \, \| e_k \|.
+$$
+Quitte à réduire $\rho$, $2 \| H_*^{-1} \| \, \omega(\rho) \leq \frac{1}{2}$.
+Si $\| e_0 \| \leq \rho$, alors $\| e_{k+1} \| \leq \frac{1}{2} \| e_k \|$ pour tout $k$. Ainsi $e_k \rightarrow 0$, donc $\omega(\| e_k \|) \rightarrow 0$, et la convergence est superlinéaire.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Méthode de Newton: preuve (suite)}
+
+{\blue Étape 4: convergence quadratique.}
+Si $H$ est lipschitzienne de constante $L$,
+$$
+\| H(x_k) - H(x^* + t e_k) \| \leq L \| (1-t) e_k \| = L (1-t) \| e_k \|.
+$$
+Dès lors
+$$
+\| e_{k+1} \| \leq 2 \| H_*^{-1} \| \left( \int_0^1 L(1-t)\, dt \right) \| e_k \|^2
+= L \| H_*^{-1} \| \, \| e_k \|^2.
+\eqno{\hbox{\qedsymbol}}
+$$
+
+\bigskip
+
+{\blue Remarques.}
+\begin{itemize}
+\item
+Par le lemme~\ref{lem:equiv}, si $H_* \succ 0$, $\| g_k \|$ converge aussi quadratiquement vers 0.
+\item
+Le conditionnement n'apparaît pas dans l'ordre de convergence: un changement de variables linéaire inversible transforme les itérés de Newton en itérés de Newton.
+\item
+Le nombre de chiffres exacts double à peu près à chaque itération, une fois $\| e_k \|$ petite.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Chaque hypothèse compte}
+
+Trois exemples univariés, de minimiseur $x^* = 0$:
+\begin{center}
+\begin{tabular}{l|l|l|l}
+$f(x)$ & Hypothèse en défaut & Itération de Newton & Effet \\ \hline
+\rule{0pt}{3.2ex}$x^4$ & $H_*$ singulière & $x_{k+1} = \frac{2}{3} x_k$ & linéaire \\[1.2ex]
+$\frac{1}{2} x^2 + \frac{4}{15} |x|^{5/2}$ & $H$ non lipschitzienne & $x_{k+1} = \frac{\mbox{\scriptsize sgn}(x_k) |x_k|^{3/2}}{3(1+\sqrt{|x_k|})}$ & ordre $\frac{3}{2}$ \\[1.8ex]
+$\sqrt{1+x^2}$ & $x_0$ trop loin de $x^*$ & $x_{k+1} = -x_k^3$ & divergence si $|x_0| > 1$
+\end{tabular}
+\end{center}
+
+Le troisième exemple est convexe, avec $f'' > 0$ partout:
+\begin{center}
+\begin{tabular}{r|rrrr}
+$x_0$ & $x_1$ & $x_2$ & $x_3$ & $x_4$ \\ \hline
+$0.9$ & $-0.729$ & $0.387$ & $-0.058$ & $0.0002$ \\
+$1.0$ & $-1$ & $1$ & $-1$ & $1$ \\
+$1.1$ & $-1.331$ & $2.358$ & $-13.11$ & $2253$
+\end{tabular}
+\end{center}
+{\red Même si $f$ est strictement convexe, il faut une globalisation.}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Globalisation: le pas unitaire est-il accepté?}
+
+Le taux de Newton n'est conservé que si la recherche linéaire finit par accepter $\alpha_k = 1$.
+Nous démontrons ici le théorème déjà énoncé.
+
+\begin{thm}[théorème 3.6, Nocedal \& Wright]
+Soit $f \in C^2$ et $x_{k+1} = x_k + \alpha_k d_k$, où $d_k$ est une direction de descente et $\alpha_k$ satisfait les conditions de Wolfe avec $\beta_1 < \frac{1}{2}$.
+Si $x_k \rightarrow x^*$, avec $\nabla f(x^*) = 0$ et $H_* \succ 0$, et si
+\begin{equation}\label{eq:dm}
+\lim_{k \rightarrow \infty} \frac{\| g_k + H_k d_k \|}{\| d_k \|} = 0,
+\end{equation}
+alors
+\begin{enumerate}
+\item
+$\alpha_k = 1$ est admissible pour tout $k$ plus grand qu'un certain $k_0$;
+\item
+si $\alpha_k = 1$ pour tout $k > k_0$, $\{ x_k \}$ converge superlinéairement vers $x^*$.
+\end{enumerate}
+\end{thm}
+
+Pour la direction de Newton, le rapport dans (\ref{eq:dm}) est nul pour tout $k$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Preuve: conséquences de la condition}
+
+Pour $k$ assez grand, $mI \preceq H_k \preceq MI$, avec $m > 0$.
+La condition (\ref{eq:dm}) s'écrit
+$$
+g_k = - H_k d_k + o(\| d_k \|).
+$$
+
+\begin{itemize}
+\item
+{\blue $d_k \rightarrow 0$}: comme $\| H_k d_k \| \geq m \| d_k \|$, on a pour $k$ assez grand
+\begin{equation}\label{eq:dg}
+\| d_k \| \leq \frac{2}{m} \| g_k \| \rightarrow 0.
+\end{equation}
+\item
+{\blue Pente}: $g_k^T d_k = - d_k^T H_k d_k + o(\| d_k \|^2)$, et donc, pour $k$ assez grand,
+\begin{equation}\label{eq:pente}
+g_k^T d_k \leq - \frac{m}{2} \| d_k \|^2.
+\end{equation}
+\item
+{\blue Gradient au point d'essai}: comme $H$ est continue, et que $x_k$ et $x_k + d_k$ tendent vers $x^*$,
+\begin{equation}\label{eq:gplus}
+\nabla f(x_k + d_k) = g_k + H_k d_k + o(\| d_k \|) = o(\| d_k \|).
+\end{equation}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Preuve: conditions de Wolfe et taux}
+
+{\blue Armijo.}
+Le développement de Taylor à l'ordre 2, avec $H_k d_k = -g_k + o(\| d_k \|)$, donne
+$$
+f(x_k + d_k) = f(x_k) + g_k^T d_k + \frac{1}{2} d_k^T H_k d_k + o(\| d_k \|^2)
+= f(x_k) + \frac{1}{2} g_k^T d_k + o(\| d_k \|^2).
+$$
+Par (\ref{eq:pente}), et comme $\beta_1 < \frac{1}{2}$,
+$$
+f(x_k + d_k) - f(x_k) - \beta_1 g_k^T d_k
+\leq - \left( \tfrac{1}{2} - \beta_1 \right) \frac{m}{2} \| d_k \|^2 + o(\| d_k \|^2) \leq 0
+$$
+pour $k$ assez grand.
+
+\mbox{}
+
+{\blue Courbure.}
+Par (\ref{eq:gplus}), $\nabla f(x_k + d_k)^T d_k = o(\| d_k \|^2)$, tandis que $\beta_2 g_k^T d_k \leq -\beta_2 \frac{m}{2} \| d_k \|^2$.
+Donc $\nabla f(x_k+d_k)^T d_k \geq \beta_2 g_k^T d_k$ pour $k$ assez grand.
+
+\mbox{}
+
+{\blue Taux.}
+Si $\alpha_k = 1$, (\ref{eq:gplus}) et (\ref{eq:dg}) donnent $\| g_{k+1} \| = o(\| d_k \|) = o(\| g_k \|)$.
+La convergence de $\{ g_k \}$ est superlinéaire, donc celle de $\{ x_k \}$ aussi.
+\qed
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Conséquences pratiques}
+
+\begin{coro}
+Si la recherche linéaire essaie toujours $\alpha = 1$ en premier, avec $\beta_1 < \frac{1}{2}$, et si les itérés de Newton convergent vers $x^*$ avec $H_* \succ 0$ et $H$ lipschitzienne autour de $x^*$, alors $\alpha_k = 1$ pour tout $k$ assez grand et la convergence est quadratique.
+\end{coro}
+
+\mbox{}
+
+{\blue Pourquoi $\beta_1 < \frac{1}{2}$?}
+\begin{itemize}
+\item
+Sur une fonction quadratique, le pas de Newton donne exactement $f(x_k + d_k) - f(x_k) = \frac{1}{2} g_k^T d_k$: si $\beta_1 > \frac{1}{2}$, le minimiseur lui-même est rejeté.
+\item
+Avec $\beta_1 = \frac{1}{2}$, les termes d'ordre 3 décident. Pour $f(x) = \frac{1}{2} x^2 - \frac{1}{6} x^3$ et $x_k > 0$ petit, le pas unitaire est refusé.
+\end{itemize}
+
+\mbox{}
+
+{\blue À retenir.}
+Un $\alpha_{\mbox{\scriptsize init}} \ne 1$, ou une modification de $H_k$ qui ne disparaît pas près de $x^*$, {\red fait perdre la convergence rapide}.
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Quasi-Newton
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Quasi-Newton: caractérisation de Dennis et Moré}
+
+\begin{thm}[théorème 3.7, Nocedal \& Wright]
+Soit $f \in C^2$ et $x_{k+1} = x_k + d_k$, avec $d_k = - B_k^{-1} g_k$.
+Supposons que $x_k \rightarrow x^*$, avec $\nabla f(x^*) = 0$ et $H_* \succ 0$.
+Alors $\{ x_k \}$ converge superlinéairement {\blue si et seulement si}
+\begin{equation}\label{eq:dmb}
+\lim_{k \rightarrow \infty} \frac{\| (B_k - H_*) d_k \|}{\| d_k \|} = 0.
+\end{equation}
+\end{thm}
+
+\mbox{}
+
+\begin{itemize}
+\item
+Il n'est {\red pas nécessaire que $B_k \rightarrow H_*$}: il suffit que $B_k$ soit de plus en plus précise {\blue le long des directions $d_k$}.
+\item
+Comme $B_k d_k = -g_k$ et $H_k \rightarrow H_*$, la condition (\ref{eq:dmb}) équivaut à (\ref{eq:dm}).
+\item
+C'est l'esprit de l'équation sécante $B_{k+1} s_k = y_k$, qui n'impose à $B_{k+1}$ la courbure moyenne de $f$ que le long du dernier pas $s_k$.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Dennis et Moré: preuve}
+
+Comme $x_k$ et $x_{k+1}$ tendent vers $x^*$, et que $H$ est continue,
+$g_{k+1} = g_k + H_* d_k + o(\| d_k \|)$.
+Or $g_k = -B_k d_k$, d'où
+\begin{equation}\label{eq:cle}
+g_{k+1} = - (B_k - H_*) d_k + o(\| d_k \|).
+\end{equation}
+
+($\Leftarrow$)
+Si (\ref{eq:dmb}) est vérifiée, $\| g_{k+1} \| = o(\| d_k \|)$.
+Le lemme~\ref{lem:equiv} et $\| d_k \| \leq \| e_k \| + \| e_{k+1} \|$ donnent
+$$
+m \| e_{k+1} \| \leq \| g_{k+1} \| \leq \varepsilon_k \left( \| e_k \| + \| e_{k+1} \| \right), \quad \varepsilon_k \rightarrow 0.
+$$
+Ainsi $\| e_{k+1} \| \leq \frac{\varepsilon_k}{m - \varepsilon_k} \| e_k \|$ dès que $\varepsilon_k < m$, et la convergence est superlinéaire.
+
+\mbox{}
+
+($\Rightarrow$)
+Si la convergence est superlinéaire, de $\big| \| d_k \| - \| e_k \| \big| \leq \| e_{k+1} \|$ on tire
+$\| d_k \| / \| e_k \| \rightarrow 1$.
+Alors $\| g_{k+1} \| \leq M \| e_{k+1} \| = o(\| e_k \|) = o(\| d_k \|)$, et (\ref{eq:cle}) donne (\ref{eq:dmb}).
+\qed
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence de BFGS}
+
+\begin{thm}[théorème 6.6, Nocedal \& Wright]
+Soit $f \in C^2$, et supposons que les itérés de BFGS convergent vers un minimiseur $x^*$, avec $H_* \succ 0$ et $\| H(x) - H_* \| \leq L \| x - x^* \|$ autour de $x^*$.
+Si
+$$
+\sum_{k=1}^{\infty} \| x_k - x^* \| < \infty,
+$$
+alors $\{ x_k \}$ converge superlinéairement vers $x^*$.
+\end{thm}
+
+\begin{itemize}
+\item
+La sommabilité est vérifiée dès que la convergence est R-linéaire. C'est le cas si $f$ est fortement convexe, avec $\nabla f$ lipschitzienne et une recherche linéaire de Wolfe.
+\item
+L'hypothèse porte sur la suite: sans convexité, la convergence de BFGS n'est pas garantie.
+\item
+Le théorème ne dit pas que $B_k \rightarrow H_*$.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Convergence de BFGS: schéma de preuve}
+
+Nous admettons le théorème. La preuve (Nocedal \& Wright, section 6.4) suit trois étapes.
+
+\mbox{}
+
+\begin{enumerate}
+\item
+{\blue Mesurer l'écart à $H_*$.}
+Soit $\tilde{B}_k = H_*^{-1/2} B_k H_*^{-1/2}$. La fonction
+$$
+\psi(B) = \mbox{tr}(B) - \ln \det (B) = \sum_{i=1}^n \left( \lambda_i - \ln \lambda_i \right)
+$$
+vaut $n$ si $B = I$, et est strictement plus grande pour toute autre matrice $B \succ 0$.
+\item
+{\blue Borner sa croissance.}
+La mise à jour BFGS permet de calculer $\mbox{tr}(\tilde{B}_{k+1})$ et $\det(\tilde{B}_{k+1})$.
+Avec l'hypothèse de sommabilité, on montre que l'augmentation totale de $\psi(\tilde{B}_k)$ est finie.
+\item
+{\blue Conclure.}
+Comme $\psi$ est minorée, les termes qui la font décroître tendent vers 0, et cela n'est possible que si la condition (\ref{eq:dmb}) est satisfaite.
+Les théorèmes précédents donnent alors l'acceptation du pas unitaire et la convergence superlinéaire.
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{BFGS: illustration}
+
+Fonction de Rosenbrock, $f(x) = 100(x_2 - x_1^2)^2 + (1-x_1)^2$, avec $x_0 = (-1.2, 1)$ et $B_0 = I$.
+
+\begin{center}
+\begin{tabular}{r|c|c|c}
+$k$ & $\| e_k \|$ & $\| e_{k+1} \| / \| e_k \|$ & $\| (B_k - H_*) d_k \| / \| d_k \|$ \\ \hline
+28 & $7.7 \times 10^{-2}$ & $4.7 \times 10^{-1}$ & $1.3 \times 10^{1\phantom{-}}$ \\
+29 & $3.6 \times 10^{-2}$ & $1.4 \times 10^{-1}$ & $1.0 \times 10^{1\phantom{-}}$ \\
+30 & $5.1 \times 10^{-3}$ & $3.1 \times 10^{-1}$ & $2.9 \times 10^{0\phantom{-}}$ \\
+31 & $1.6 \times 10^{-3}$ & $1.6 \times 10^{-2}$ & $9.2 \times 10^{-1}$ \\
+32 & $2.5 \times 10^{-5}$ & $3.2 \times 10^{-2}$ & $4.4 \times 10^{-1}$ \\
+33 & $7.9 \times 10^{-7}$ & $1.4 \times 10^{-2}$ & $1.1 \times 10^{-1}$ \\
+34 & $1.1 \times 10^{-8}$ & $1.1 \times 10^{-4}$ & $2.9 \times 10^{-3}$
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item
+Le pas unitaire est accepté à toutes ces itérations.
+\item
+Les deux dernières colonnes tendent vers 0 ensemble, comme le prévoit le théorème de Dennis et Moré ($\| H_* \| \approx 1002$).
+\item
+Le rapport $\| e_{k+1} \| / \| e_k \|$ ne décroît pas de façon monotone.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Retour sur la méthode de la sécante}
+
+En dimension 1, l'équation sécante détermine entièrement $B_k$, et l'ordre peut être précisé.
+Pour résoudre $h(x) = 0$, avec $h = f'$ et $h'(x^*) \ne 0$, un développement de Taylor donne
+$$
+e_{k+1} \approx C\, e_k\, e_{k-1}, \qquad C = \frac{h''(x^*)}{2 h'(x^*)}.
+$$
+
+Cherchons $\tau$ et $A$ tels que $|e_{k+1}| \approx A |e_k|^{\tau}$. Alors $|e_{k-1}| \approx A^{-1/\tau} |e_k|^{1/\tau}$, et, si $C \ne 0$,
+$$
+A |e_k|^{\tau} \approx |C| A^{-1/\tau} |e_k|^{1 + 1/\tau}
+\ \Rightarrow \ \tau = 1 + \frac{1}{\tau}
+\ \Rightarrow \ \tau = \frac{1+\sqrt{5}}{2} \approx 1.618.
+$$
+
+C'est l'ordre annoncé pour la sécante. L'argument est {\blue heuristique}: il suppose que la limite existe.
+
+\mbox{}
+
+{\blue Vérification} avec $h(x) = e^x - 2$, $x_0 = 1$, $x_1 = 0.9$: $\frac{e_{k+1}}{e_k e_{k-1}} \rightarrow 0.5000 = C$.
+
+\mbox{}
+
+En dimension $n$, on ne garantit en général que la convergence superlinéaire.
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Newton inexact
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Newton inexact}
+
+En grande dimension, le système $H_k d_k = -g_k$ est résolu approximativement, par exemple par gradient conjugué.
+Une {\blue suite de forçage} $\{ \eta_k \}$ contrôle le résidu:
+$$
+r_k = H_k d_k + g_k, \qquad \| r_k \| \leq \eta_k \| g_k \|.
+$$
+
+\begin{thm}[théorèmes 7.1 et 7.2, Nocedal \& Wright]
+Soit $f \in C^2$ autour de $x^*$, avec $\nabla f(x^*) = 0$ et $H_* \succ 0$. Soit $x_{k+1} = x_k + d_k$, avec $\eta_k \leq \eta < 1$.
+Si $x_0$ est suffisamment proche de $x^*$, alors $x_k \rightarrow x^*$, et
+\begin{enumerate}
+\item
+$\| g_k \|$ converge {\blue linéairement} vers 0;
+\item
+si $\eta_k \rightarrow 0$, $\{ x_k \}$ converge {\blue superlinéairement};
+\item
+si $\eta_k = O(\| g_k \|)$ et si $H$ est lipschitzienne autour de $x^*$, $\{ x_k \}$ converge {\blue quadratiquement}.
+\end{enumerate}
+\end{thm}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Newton inexact: preuve}
+
+Soit $V$ la boule du lemme~\ref{lem:equiv}, sur laquelle $\| H(x)^{-1} \| \leq \frac{1}{m}$.
+Si $x_k \in V$, $H_k d_k = -g_k + r_k$ donne
+$$
+\| d_k \| \leq \frac{1}{m} \left( \| g_k \| + \| r_k \| \right) \leq \frac{2}{m} \| g_k \|.
+$$
+Si $x_{k+1} \in V$ aussi,
+$$
+g_{k+1} = g_k + H_k d_k + \int_0^1 \left( H(x_k + t d_k) - H_k \right) d_k\, dt = r_k + o(\| g_k \|).
+$$
+Il en résulte
+\begin{equation}\label{eq:inexact}
+\| g_{k+1} \| \leq \left( \eta_k + o(1) \right) \| g_k \| \quad \mbox{quand } x_k \rightarrow x^*.
+\end{equation}
+
+\begin{enumerate}
+\item
+Pour $V$ assez petite, $\| g_{k+1} \| \leq \frac{1+\eta}{2} \| g_k \|$.
+Si $\| e_0 \|$ est assez petite, les itérés restent dans $V$: par récurrence, $\| e_k \| \leq \frac{1}{m} \| g_k \| \leq \frac{1}{m} \| g_0 \| \leq \frac{M}{m} \| e_0 \|$, et $\| d_k \| \leq \frac{2M}{m} \| e_0 \|$.
+Ainsi $g_k \rightarrow 0$, et $x_k \rightarrow x^*$.
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Newton inexact: preuve (suite)}
+
+\begin{enumerate}
+\setcounter{enumi}{1}
+\item
+Si $\eta_k \rightarrow 0$, (\ref{eq:inexact}) donne $\| g_{k+1} \| / \| g_k \| \rightarrow 0$, et le corollaire du lemme~\ref{lem:equiv} conclut.
+\item
+Si $H$ est lipschitzienne de constante $L$, l'intégrale est bornée par $\frac{L}{2} \| d_k \|^2 \leq \frac{2L}{m^2} \| g_k \|^2$.
+Avec $\eta_k \leq C \| g_k \|$,
+$$
+\| g_{k+1} \| \leq \left( C + \frac{2L}{m^2} \right) \| g_k \|^2.
+\eqno{\hbox{\qedsymbol}}
+$$
+\end{enumerate}
+
+\bigskip
+
+{\blue Choix usuels.}
+\begin{itemize}
+\item
+$\eta_k = \min \left\{ \frac{1}{2}, \sqrt{\| g_k \|} \right\}$: superlinéaire.
+\item
+$\eta_k = \min \left\{ \frac{1}{2}, \| g_k \| \right\}$: quadratique.
+\end{itemize}
+
+{\blue Interprétation.}
+Loin de la solution, résoudre précisément le système est inutile: le modèle quadratique est lui-même imprécis. La précision n'est requise que près de $x^*$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Newton inexact: illustration}
+
+$f(x) = \frac{1}{2} x^T B x + 25 \sum_{i=1}^n x_i^4 - b^T x$, avec $n = 200$ et $\kappa(B) = 1000$.
+Arrêt quand $q_k = \| g_k \| / \| g_0 \| \leq 10^{-8}$; système résolu par gradient conjugué, recherche linéaire d'Armijo avec $\alpha_{\mbox{\scriptsize init}} = 1$.
+
+\begin{center}
+\begin{tabular}{l|r|r|l}
+$\eta_k$ & Itérations & Itérations & Trois derniers rapports \\
+ & de Newton & de GC (total) & $\| g_{k+1} \| / \| g_k \|$ \\ \hline
+$0.5$ & 22 & 115 & $0.43$, $\ 0.38$, $\ 0.48$ \\
+$0.1$ & 11 & 156 & $0.096$, $\ 0.092$, $\ 0.098$ \\
+$\min\{0.5, \sqrt{q_k}\}$ & 9 & 119 & $0.040$, $\ 0.0055$, $\ 0.00055$ \\
+$\min\{0.5, q_k\}$ & 7 & 121 & $0.058$, $\ 0.0053$, $\ 0.000066$ \\
+$10^{-10}$ (quasi exact) & 7 & 817 & $0.063$, $\ 0.0079$, $\ 0.000085$
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item
+$\eta_k$ constant: le rapport reste voisin de $\eta$, et la convergence est linéaire.
+\item
+$\eta_k = \min\{0.5, q_k\}$: autant d'itérations de Newton qu'avec une résolution quasi exacte, pour {\blue près de sept fois moins} de produits matrice-vecteur.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Et avec les régions de confiance?}
+
+La frontière de la région peut aussi arrêter le gradient conjugué (Steihaug-Toint).
+
+\begin{thm}[d'après le théorème 4.9, Nocedal \& Wright]
+Soit $H$ lipschitzienne autour de $x^*$, avec $\nabla f(x^*) = 0$ et $H_* \succ 0$, et supposons que $x_k \rightarrow x^*$.
+Si, pour $k$ assez grand, les pas $s_k$ assurent la décroissance de Cauchy et satisfont
+$$
+\| s_k - s_k^N \| = o(\| s_k^N \|) \quad \mbox{dès que } \| s_k^N \| \leq \frac{1}{2} \Delta_k,
+$$
+où $s_k^N = -H_k^{-1} g_k$, alors la région de confiance devient {\blue inactive} pour tout $k$ assez grand, et la convergence est superlinéaire.
+\end{thm}
+
+\begin{itemize}
+\item
+La condition est satisfaite par le gradient conjugué tronqué si $\eta_k \rightarrow 0$: $s_k - s_k^N = H_k^{-1} r_k$, donc $\| s_k - s_k^N \| \leq \frac{\eta_k}{m} \| g_k \| \leq \eta_k \frac{M}{m} \| s_k^N \|$.
+\item
+Comme pour le pas unitaire, {\red la globalisation doit s'effacer près de la solution}.
+\end{itemize}
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Gradient conjugué
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Gradient conjugué: propriété d'optimalité}
+
+Revenons à $f(x) = \frac{1}{2} x^T B x + b^T x + a$, avec $B \succ 0$, pour démontrer la borne déjà énoncée.
+
+\begin{lem}
+Tant que $g_{k-1} \ne 0$, l'itéré $x_k$ du gradient conjugué minimise $f$ sur
+$$
+x_0 + \mathcal{K}_k, \qquad \mathcal{K}_k = \mbox{vect} \left\{ g_0, B g_0, \ldots, B^{k-1} g_0 \right\}.
+$$
+\end{lem}
+
+\begin{itemize}
+\item
+$\mathcal{K}_k$ est appelé {\blue sous-espace de Krylov}. Il est engendré par $k-1$ produits par $B$.
+\item
+La plus forte pente minimise $f$ le long d'une droite à chaque itération. Le gradient conjugué, pour un coût semblable, minimise $f$ sur {\blue tout le sous-espace} exploré depuis $x_0$.
+\item
+Les itérés de la plus forte pente issus de $x_0$ sont aussi dans $x_0 + \mathcal{K}_k$: après $k$ itérations, le gradient conjugué fait donc toujours au moins aussi bien.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Gradient conjugué: preuve de l'optimalité}
+
+{\blue Minimisation.}
+Les directions sont conjuguées, donc
+$$
+f \Big( x_0 + \sum_{i=0}^{k-1} \gamma_i d_i \Big) = f(x_0) + \sum_{i=0}^{k-1} \left( \gamma_i\, g_0^T d_i + \frac{\gamma_i^2}{2}\, d_i^T B d_i \right)
+$$
+se minimise en chaque $\gamma_i$ séparément. C'est ce que font les pas exacts, car $g_i^T d_i = g_0^T d_i$.
+
+\mbox{}
+
+{\blue Sous-espace.}
+De plus $g_i = g_{i-1} + \alpha_{i-1} B d_{i-1}$ et $d_i = -g_i + \beta_{i-1} d_{i-1}$, donc $d_i \in \mathcal{K}_{i+1}$ par récurrence.
+Conjuguées et non nulles, $d_0, \ldots, d_{k-1}$ sont indépendantes: elles engendrent $\mathcal{K}_k$, de dimension au plus $k$.
+\qed
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Gradient conjugué et polynômes}
+
+\begin{thm}
+Soient $\lambda_1 \leq \ldots \leq \lambda_n$ les valeurs propres de $B$, et $\mathcal{P}_k$ l'ensemble des polynômes $p$ de degré au plus $k$ tels que $p(0) = 1$. Alors
+$$
+\frac{\| x_k - x^* \|_B}{\| x_0 - x^* \|_B} \leq \min_{p \in \mathcal{P}_k} \max_{1 \leq i \leq n} | p(\lambda_i) |.
+$$
+\end{thm}
+
+\begin{itemize}
+\item
+Le membre de droite ne dépend que des {\blue valeurs propres} de $B$, pas de $x_0$ ni de $b$.
+\item
+Pour borner le taux, il suffit d'exhiber {\blue un bon polynôme} de $\mathcal{P}_k$. Chaque choix donne une borne.
+\end{itemize}
+
+\mbox{}
+
+La plus forte pente donne $e_k = (I - \alpha_{k-1} B) \cdots (I - \alpha_0 B)\, e_0$: un polynôme de $\mathcal{P}_k$ aussi, mais choisi un facteur à la fois.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Gradient conjugué et polynômes: preuve}
+
+Tout $x \in x_0 + \mathcal{K}_k$ s'écrit $x = x_0 + q(B) g_0$, avec $q$ de degré au plus $k-1$.
+Comme $g_0 = B e_0$,
+$$
+x - x^* = \left( I + q(B) B \right) e_0 = p(B) e_0, \qquad p(\lambda) = 1 + \lambda q(\lambda) \in \mathcal{P}_k,
+$$
+et tout $p \in \mathcal{P}_k$ s'obtient ainsi.
+Or $f(x) - f(x^*) = \frac{1}{2} \| x-x^* \|_B^2$: par le lemme, $\| e_k \|_B = \min_{p \in \mathcal{P}_k} \| p(B) e_0 \|_B$.
+
+Dans une base orthonormée de vecteurs propres $v_i$, avec $e_0 = \sum_i \xi_i v_i$,
+$$
+\| p(B) e_0 \|_B^2 = \sum_{i=1}^n \lambda_i\, p(\lambda_i)^2\, \xi_i^2 \leq \max_i p(\lambda_i)^2 \, \| e_0 \|_B^2.
+\eqno{\hbox{\qedsymbol}}
+$$
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Terminaison finie}
+
+\begin{coro}
+Si $B$ a $\ell$ valeurs propres distinctes, le gradient conjugué atteint $x^*$ en au plus $\ell$ itérations.
+\end{coro}
+
+{\blue Preuve.}
+Soient $\tau_1, \ldots, \tau_{\ell}$ ces valeurs propres. Le polynôme
+$$
+p(\lambda) = \prod_{j=1}^{\ell} \left( 1 - \frac{\lambda}{\tau_j} \right)
+$$
+est de degré $\ell$, $p(0) = 1$, et $p(\lambda_i) = 0$ pour tout $i$. Donc $\| e_{\ell} \|_B = 0$.
+\qed
+
+\bigskip
+
+\begin{itemize}
+\item
+On retrouve la terminaison en au plus $n$ itérations.
+\item
+Pour la version préconditionnée, on remplace $B$ par $R^{-T} B R^{-1}$, où $M = R^T R$: c'est le corollaire déjà énoncé sur les valeurs propres de $M^{-1} B$.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Polynômes de Tchebychev}
+
+Sans autre information que $\lambda_i \in [\lambda_1, \lambda_n]$, on cherche $p \in \mathcal{P}_k$ petit sur {\blue tout l'intervalle}.
+
+\mbox{}
+
+Le polynôme de Tchebychev $T_k$, de degré $k$, vérifie
+$$
+T_k(t) = \cos(k \arccos t) \quad \mbox{si } |t| \leq 1,
+$$
+$$
+T_k(t) = \frac{1}{2} \left[ \left( t + \sqrt{t^2-1} \right)^k + \left( t - \sqrt{t^2-1} \right)^k \right] \quad \mbox{si } |t| \geq 1.
+$$
+Ainsi $|T_k| \leq 1$ sur $[-1,1]$, et $T_k$ croît très vite à l'extérieur.
+
+\mbox{}
+
+On ramène $[\lambda_1, \lambda_n]$ à $[-1,1]$, et on normalise en $\lambda = 0$ (avec $\lambda_1 < \lambda_n$):
+$$
+p(\lambda) = \frac{ T_k \left( \frac{\lambda_n + \lambda_1 - 2 \lambda}{\lambda_n - \lambda_1} \right) }{ T_k \left( \frac{\lambda_n + \lambda_1}{\lambda_n - \lambda_1} \right) } \in \mathcal{P}_k,
+\qquad
+\max_{\lambda \in [\lambda_1, \lambda_n]} |p(\lambda)| = \frac{1}{ T_k \left( \frac{\kappa+1}{\kappa-1} \right) }.
+$$
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Vitesse de convergence du gradient conjugué}
+
+\begin{thm}
+Avec $\kappa = \kappa(B)$,
+$$
+\frac{\| x_k - x^* \|_B}{\| x_0 - x^* \|_B} \leq \frac{1}{ T_k \left( \frac{\kappa+1}{\kappa-1} \right) } \leq 2 \left( \frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1} \right)^k.
+$$
+\end{thm}
+
+{\blue Preuve.}
+Il reste la seconde inégalité.
+Avec $t = \frac{\kappa+1}{\kappa-1}$, on a $\sqrt{t^2-1} = \frac{2\sqrt{\kappa}}{\kappa-1}$, et
+$$
+t + \sqrt{t^2-1} = \frac{(\sqrt{\kappa}+1)^2}{(\sqrt{\kappa}-1)(\sqrt{\kappa}+1)} = \frac{\sqrt{\kappa}+1}{\sqrt{\kappa}-1}.
+$$
+Comme $t - \sqrt{t^2-1} > 0$, $T_k(t) \geq \frac{1}{2} \left( \frac{\sqrt{\kappa}+1}{\sqrt{\kappa}-1} \right)^k$.
+\qed
+
+\begin{itemize}
+\item
+Pour $k = 1$, $T_1(t) = t$: on retrouve la borne $\frac{\kappa-1}{\kappa+1}$ de la plus forte pente.
+\item
+C'est une borne de type R: elle porte sur la réduction depuis $x_0$, pas sur chaque itération.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Plus forte pente et gradient conjugué}
+
+Nombre d'itérations suffisant, selon les bornes, pour réduire $\| e_k \|_B$ d'un facteur $10^{-6}$:
+\begin{center}
+\begin{tabular}{r|c|r|c|r}
+ & \multicolumn{2}{c|}{Plus forte pente} & \multicolumn{2}{c}{Gradient conjugué} \\
+$\kappa$ & $\frac{\kappa-1}{\kappa+1}$ & Itérations & $\frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1}$ & Itérations \\[1ex] \hline
+$10$ & $0.8182$ & 69 & $0.5195$ & 23 \\
+$100$ & $0.9802$ & 691 & $0.8182$ & 73 \\
+$1\,000$ & $0.9980$ & 6\,908 & $0.9387$ & 230 \\
+$10\,000$ & $0.9998$ & 69\,078 & $0.9802$ & 726
+\end{tabular}
+\end{center}
+
+\mbox{}
+
+\begin{itemize}
+\item
+$O(\kappa)$ itérations pour la plus forte pente, {\blue $O(\sqrt{\kappa})$} pour le gradient conjugué.
+\item
+Le coût par itération est du même ordre: un produit $B d$ et quelques produits scalaires.
+\item
+En arithmétique exacte, le gradient conjugué s'arrête aussi après au plus $n$ itérations.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Le conditionnement ne dit pas tout}
+
+\begin{thm}[théorème 5.5, Nocedal \& Wright]
+Pour $1 \leq k \leq n$,
+$$
+\| x_k - x^* \|_B \leq \frac{\lambda_{n-k+1} - \lambda_1}{\lambda_{n-k+1} + \lambda_1} \| x_0 - x^* \|_B.
+$$
+\end{thm}
+
+{\blue Preuve.}
+Posons $\nu = \lambda_{n-k+1}$, et annulons $p$ aux $k-1$ plus grandes valeurs propres et au milieu de $[\lambda_1, \nu]$:
+$$
+p(\lambda) = \left( 1 - \frac{2 \lambda}{\lambda_1 + \nu} \right) \prod_{j=n-k+2}^{n} \left( 1 - \frac{\lambda}{\lambda_j} \right) \in \mathcal{P}_k.
+$$
+Pour $\lambda \in [\lambda_1, \nu]$, les facteurs du produit sont dans $[0,1]$, et le premier est borné en valeur absolue par $\frac{\nu-\lambda_1}{\nu+\lambda_1}$.
+\qed
+
+{\blue Conséquence.}
+Si $B$ a $q$ grandes valeurs propres, et les autres proches de 1, l'erreur est petite après $q+1$ itérations, {\red quel que soit $\kappa(B)$}.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Effet de la répartition des valeurs propres}
+
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\begin{center}
+\begin{tikzpicture}[x=0.094cm,y=0.44cm]
+\draw[gray!40] (0,-2) -- (70,-2) (0,-4) -- (70,-4) (0,-6) -- (70,-6) (0,-8) -- (70,-8);
+\draw[->] (0,-10.5) -- (74,-10.5);
+\draw[->] (0,-10.5) -- (0,0.9) node[right] {\scriptsize $\log_{10} \left( \| e_k \|_B / \| e_0 \|_B \right)$};
+\foreach \y in {0,-2,-4,-6,-8,-10} \draw (0,\y) -- (-1,\y) node[left] {\scriptsize $\y$};
+\foreach \x in {0,10,20,30,40,50,60,70} \draw (\x,-10.5) -- (\x,-10.7) node[below] {\scriptsize \x};
+\node at (35,-12.2) {\scriptsize $k$};
+\draw[red,thick,dashed] plot coordinates {(0,0.00) (5,-0.59) (10,-0.75) (15,-0.85) (20,-0.91) (25,-0.97) (30,-1.02) (35,-1.06) (40,-1.10) (45,-1.14) (50,-1.17) (55,-1.20) (60,-1.23) (65,-1.26) (70,-1.28)};
+\draw[blue,thick] plot coordinates {(0,0.00) (2,-0.44) (4,-0.68) (6,-0.81) (8,-0.93) (10,-1.05) (12,-1.16) (14,-1.26) (16,-1.35) (18,-1.41) (20,-1.49) (22,-1.56) (24,-1.62) (26,-1.70) (28,-1.77) (30,-1.83) (32,-1.93) (34,-1.99) (36,-2.07) (38,-2.13) (40,-2.25) (42,-2.38) (44,-2.47) (46,-2.54) (48,-2.62) (50,-2.69) (52,-2.83) (54,-2.90) (56,-2.96) (58,-3.03) (60,-3.10) (62,-3.18) (64,-3.28) (66,-3.41) (68,-3.57) (70,-3.72)};
+\draw[black,thick] plot coordinates {(0,0.00) (1,-0.42) (2,-0.56) (3,-0.58) (4,-0.59) (5,-0.60) (6,-2.15) (7,-3.71) (8,-5.30) (9,-5.38) (10,-6.18) (11,-6.95) (12,-6.95) (13,-6.96) (14,-7.73) (15,-8.52) (16,-10.11)};
+\node[red,right] at (42,-0.6) {\scriptsize plus forte pente (a)};
+\node[blue,right] at (49,-4.3) {\scriptsize GC (a)};
+\node[right] at (16,-8.8) {\scriptsize GC (b)};
+\end{tikzpicture}
+\end{center}
+\end{column}
+\begin{column}{0.42\textwidth}
+$n = 100$ et $\kappa(B) = 1000$ dans les deux cas:
+\begin{enumerate}[(a)]
+\item
+logarithmes des valeurs propres équidistants, de 1 à 1000;
+\item
+95 valeurs propres dans $[0.95, 1.05]$, et 5 entre 200 et 950.
+\end{enumerate}
+
+Dans le cas (b), la chute commence à $k = 6 = 5 + 1$, comme prévu.
+
+\mbox{}
+
+{\blue But du préconditionnement}: réduire $\kappa(M^{-1}B)$, {\red ou} regrouper les valeurs propres.
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Gradient conjugué non linéaire}
+
+Pour $f$ quelconque, la terminaison finie disparaît, et les bornes précédentes ne s'appliquent plus directement.
+
+\mbox{}
+
+\begin{itemize}
+\item
+{\blue Avec redémarrage} ($d_k = -g_k$ toutes les $n$ itérations), on peut montrer, sous des hypothèses de régularité et avec une recherche linéaire assez précise, une convergence quadratique {\blue en $n$ pas}:
+$$
+\| x_{k+n} - x^* \| = O \left( \| x_k - x^* \|^2 \right).
+$$
+\item
+{\blue Intérêt limité.}
+Le gradient conjugué est surtout utilisé quand $n$ est grand: on espère s'arrêter bien avant $n$ itérations, et l'on n'atteint parfois jamais le redémarrage.
+\item
+{\blue En pratique}, on attend un comportement linéaire, souvent bien meilleur que celui de la plus forte pente, à un coût par itération comparable.
+\end{itemize}
+
+\mbox{}
+
+Voir Nocedal \& Wright, section 5.2.
+
+\end{frame}
+
+% ------------------------------------------------------------------------------
+% Comparaison
+% ------------------------------------------------------------------------------
+
+\begin{frame}
+\frametitle{Comparaison: fonction de Rosenbrock}
+
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\begin{center}
+\begin{tikzpicture}[x=0.158cm,y=0.345cm]
+\draw[gray!40] (0,-2) -- (40,-2) (0,-4) -- (40,-4) (0,-6) -- (40,-6) (0,-8) -- (40,-8) (0,-10) -- (40,-10);
+\draw[->] (0,-12.5) -- (42,-12.5);
+\draw[->] (0,-12.5) -- (0,1.2) node[right] {\scriptsize $\log_{10} \| e_k \|$};
+\foreach \y in {0,-2,-4,-6,-8,-10,-12} \draw (0,\y) -- (-0.5,\y) node[left] {\scriptsize $\y$};
+\foreach \x in {0,10,20,30,40} \draw (\x,-12.5) -- (\x,-12.7) node[below] {\scriptsize \x};
+\node at (20,-14.3) {\scriptsize $k$};
+\draw[red,thick,dashed] plot coordinates {(0,0.34) (2,0.31) (4,0.31) (6,0.31) (8,0.31) (10,0.30) (12,0.30) (14,0.30) (16,0.30) (18,0.30) (20,0.30) (22,0.30) (24,0.30) (26,0.30) (28,0.30) (30,0.30) (32,-1.00) (34,-1.01) (36,-1.01) (38,-1.01) (40,-1.01)};
+\draw[black,thick] plot coordinates {(0,0.34) (1,0.34) (2,0.29) (3,0.26) (4,0.23) (5,0.21) (6,0.19) (7,0.17) (8,0.13) (9,0.09) (10,0.03) (11,-0.03) (12,-0.16) (13,-0.23) (14,-0.38) (15,-0.53) (16,-0.88) (17,-1.15) (18,-2.04) (19,-2.93) (20,-5.56) (21,-9.87)};
+\draw[blue,thick] plot coordinates {(0,0.34) (1,0.30) (2,0.26) (3,0.26) (4,0.23) (5,0.22) (6,0.21) (7,0.21) (8,0.20) (9,0.18) (10,0.16) (11,0.13) (12,0.10) (13,0.05) (14,0.06) (15,0.04) (16,-0.01) (17,-0.00) (18,-0.03) (19,-0.14) (20,-0.12) (21,-0.18) (22,-0.29) (23,-0.31) (24,-0.47) (25,-0.61) (26,-0.78) (27,-1.08) (28,-1.11) (29,-1.44) (30,-2.29) (31,-2.81) (32,-4.61) (33,-6.10) (34,-7.96) (35,-11.93)};
+\node[left] at (20.3,-8) {\scriptsize Newton};
+\node[blue,left] at (33.5,-8.8) {\scriptsize BFGS};
+\node[red,left] at (41,0.9) {\scriptsize plus forte pente};
+\end{tikzpicture}
+\end{center}
+\end{column}
+\begin{column}{0.44\textwidth}
+Wolfe, $\beta_1 = 10^{-4}$, $\beta_2 = 0.9$, $\alpha_{\mbox{\scriptsize init}} = 1$.
+
+\mbox{}
+
+Itérations pour $\| e_k \| \leq 10^{-5}$:
+\begin{center}
+\begin{tabular}{l|r}
+Plus forte pente & 11\,162 \\
+BFGS & 33 \\
+Newton & 20
+\end{tabular}
+\end{center}
+
+$\kappa(H_*) \approx 2508$, donc $\frac{\kappa-1}{\kappa+1} \approx 0.9992$: c'est aussi la réduction moyenne observée à la fin de la plus forte pente.
+\end{column}
+\end{columns}
+
+{\red La convergence rapide n'apparaît qu'à la fin}: les taux sont locaux.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Taux de convergence et tests d'arrêt}
+
+Le déplacement $\| x_{k+1} - x_k \|$ est-il une bonne estimation de l'erreur?
+
+\begin{itemize}
+\item
+{\blue Convergence superlinéaire}: comme $\big| \| x_{k+1} - x_k \| - \| e_k \| \big| \leq \| e_{k+1} \|$,
+$$
+\lim_{k \rightarrow \infty} \frac{\| x_{k+1} - x_k \|}{\| x_k - x^* \|} = 1.
+$$
+Le dernier pas estime l'erreur de l'itéré précédent.
+\item
+{\blue Convergence linéaire de taux $r$}: on a seulement
+$$
+\| x_k - x^* \| \leq \frac{\| x_{k+1} - x_k \|}{1-r}.
+$$
+Avec $r = 0.9992$, l'erreur peut valoir {\red plus de mille fois} le déplacement.
+\end{itemize}
+
+\mbox{}
+
+Un petit pas ne signifie donc pas que l'on est proche de la solution.
+Le test sur $\| g_k \|$ est préférable, mais il dépend aussi de la courbure: $\| e_k \| \leq \| g_k \| / m$, où $m$ est la plus petite courbure autour de $x^*$.
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Synthèse}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l|l|l|l}
+Méthode & Taux local & Hypothèses & Coût par itération \\ \hline
+\rule{0pt}{3ex}Plus forte pente & linéaire, $\frac{\kappa-1}{\kappa+1}$ & $H_* \succ 0$, pas exact & $g_k$, et $O(n)$ \\[0.8ex]
+Gradient conjugué & $2 \left( \frac{\sqrt{\kappa}-1}{\sqrt{\kappa}+1} \right)^k$ (type R) & $f$ quadratique, $B \succ 0$ & un produit $B d$, et $O(n)$ \\[1ex]
+BFGS & superlinéaire & $H_* \succ 0$, $H$ lipschitzienne & $g_k$, et $O(n^2)$ \\
+ & & et $\sum_k \| e_k \| < \infty$ & \\[0.8ex]
+Newton inexact & linéaire si $\eta_k \leq \eta < 1$ & $H_* \succ 0$, $\alpha_k = 1$ & $g_k$, produits $H_k v$ \\
+ & superlinéaire si $\eta_k \rightarrow 0$ & & \\
+ & quadratique si $\eta_k = O(\| g_k \|)$ & et $H$ lipschitzienne & \\[0.8ex]
+Newton & superlinéaire & $H_*$ inversible, $\alpha_k = 1$ & $g_k$, $H_k$, et $O(n^3)$ \\
+ & quadratique & et $H$ lipschitzienne & \\
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+\item
+Le meilleur taux ne donne pas toujours la méthode la plus rapide: il faut aussi compter le {\blue coût par itération}.
+\item
+Une mauvaise globalisation peut détruire le taux: pas unitaire refusé, région de confiance active, matrice hessienne modifiée sans nécessité.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}
+\frametitle{Références}
+
+\begin{itemize}
+\item
+J. Nocedal et S. J. Wright, \textit{Numerical Optimization}, 2\textsuperscript{e} édition, Springer, 2006, sections 3.3, 4.4, 5.1, 5.2, 6.4, 7.1 et A.2.
+\item
+A. R. Conn, N. I. M. Gould et Ph. L. Toint, \textit{Trust-Region Methods}, SIAM, 2000.
+\item
+R. S. Dembo, S. C. Eisenstat et T. Steihaug, ``Inexact Newton methods'', \textit{SIAM Journal on Numerical Analysis}, 19, 400--408, 1982.
+\item
+J. E. Dennis et J. J. Moré, ``A characterization of superlinear convergence and its application to quasi-Newton methods'', \textit{Mathematics of Computation}, 28, 549--560, 1974.
+\item
+D. G. Luenberger et Y. Ye, \textit{Linear and Nonlinear Programming}, Springer.
+\end{itemize}
+
+\end{frame}
+
+\end{document}
