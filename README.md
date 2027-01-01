@@ -43,32 +43,36 @@ NLP/
 ## Notebooks Julia
 
 Le dossier `code/` reprend les notebooks du dossier `NLP/` du dépôt
-[optim](https://github.com/fbastin/optim), ainsi que `introJulia.ipynb` et
-`sur la fonction dual.ipynb`, copiés du même dépôt.
+[optim](https://github.com/fbastin/optim), ainsi que l'introduction à Julia et
+le notebook sur la fonction `dual`, copiés du même dépôt.
 
-| Fichier | Sujet | Présentations |
-| :--- | :--- | :--- |
-| `introJulia.ipynb` | Introduction à Julia : installation, paquets, bloc-notes, bases du langage | – |
-| `points critiques.ipynb`, `hermite_explanation.md` | Points critiques ; construction de la fonction de `fonction_hermite.pdf` | 01 |
-| `univariate.ipynb` | Optimisation de fonctions univariées | 02 |
-| `newton.ipynb` | Méthode de Newton | 03, 05 |
-| `nonlinearsystems.ipynb` | Systèmes non linéaires | 03, 05 |
-| `steepestdescent.ipynb` | Méthode de plus forte pente | 04 |
-| `linesearch.ipynb` | Méthodes de recherche linéaire | 04 |
-| `Rosenbrock.ipynb`, `rosenbrock.jl` | Fonction de Rosenbrock, généralisée et en deux dimensions | 04 à 08 |
-| `recuit.ipynb` | Recherche aléatoire et recuit simulé | 04, 16 |
-| `BenchmarkProfile.ipynb` | Profils de performance | 04 à 08 |
-| `BasicTrustRegion.ipynb`, `btr.jl` | Algorithme de base de région de confiance | 06 |
-| `produit_scalaire_illustration.ipynb` | Produit scalaire induit par une matrice symétrique définie positive | 07 |
-| `Conjugate Gradient.ipynb` | Algorithme du gradient conjugué | 07 |
-| `BasicTrustRegion-tcg.ipynb` | Méthode de Steihaug-Toint | 08 |
-| `SecondOrderOptimisers.ipynb` | Région de confiance avec la bibliothèque SecondOrderOptimisers.jl : Steihaug-Toint sans matrice, préconditionnement, BFGS | 06 à 08 |
-| `projectedgradient.ipynb` | Méthodes de projection | 09 |
-| `kkt.ipynb` | Conditions de Karush-Kuhn-Tucker | 10 |
-| `sur la fonction dual.ipynb` | Signe des multiplicateurs dans JuMP : fonctions `dual` et `shadow_price` | 10 |
-| `kkt_secondorder.ipynb` | Conditions KKT du deuxième ordre | 11 |
-| `penalty.ipynb` | Méthodes de pénalité | 12 |
-| `ip.ipynb` | Méthodes de points intérieurs | 13 |
+Le préfixe `demo01_` à `demo10_` donne le numéro de la séance de démonstration où le
+notebook est utilisé. Il ne correspond pas au numéro des présentations, indiqué dans la
+dernière colonne. Un notebook sans préfixe n'est rattaché à aucune séance.
+
+| Démo | Fichier | Sujet | Présentations |
+| :--- | :--- | :--- | :--- |
+| 1 | `demo01_introJulia.ipynb` | Introduction à Julia : installation, paquets, bloc-notes, bases du langage | – |
+| 1 | `demo01_points critiques.ipynb`, `hermite_explanation.md` | Points critiques ; construction de la fonction de `fonction_hermite.pdf` | 01 |
+| 2 | `demo02_univariate.ipynb` | Optimisation de fonctions univariées | 02 |
+| 3 | `demo03_newton.ipynb` | Méthode de Newton | 03, 05 |
+| 3 | `demo03_nonlinearsystems.ipynb` | Systèmes non linéaires | 03, 05 |
+| 4 | `demo04_steepestdescent.ipynb` | Méthode de plus forte pente | 04 |
+| 4 | `demo04_linesearch.ipynb` | Méthodes de recherche linéaire | 04 |
+| 5 | `demo05_Rosenbrock.ipynb`, `rosenbrock.jl` | Fonction de Rosenbrock, généralisée et en deux dimensions | 04 à 08 |
+| 5 | `demo05_BenchmarkProfile.ipynb` | Profils de performance | 04 à 08 |
+| 6 | `demo06_BasicTrustRegion.ipynb`, `btr.jl` | Algorithme de base de région de confiance | 06 |
+| 6 | `demo06_produit_scalaire_illustration.ipynb` | Produit scalaire induit par une matrice symétrique définie positive | 07 |
+| 7 | `demo07_Conjugate Gradient.ipynb` | Algorithme du gradient conjugué | 07 |
+| 8 | `demo08_BasicTrustRegion-tcg.ipynb` | Méthode de Steihaug-Toint | 08 |
+| 8 | `demo08_SecondOrderOptimisers.ipynb` | Région de confiance avec la bibliothèque SecondOrderOptimisers.jl : Steihaug-Toint sans matrice, préconditionnement, BFGS | 06 à 08 |
+| 8 | `demo08_projectedgradient.ipynb` | Méthodes de projection | 09 |
+| 9 | `demo09_kkt.ipynb` | Conditions de Karush-Kuhn-Tucker | 10 |
+| 9 | `demo09_kkt_secondorder.ipynb` | Conditions KKT du deuxième ordre | 11 |
+| 9 | `demo09_sur la fonction dual.ipynb` | Signe des multiplicateurs dans JuMP : fonctions `dual` et `shadow_price` | 10 |
+| 10 | `demo10_penalty.ipynb` | Méthodes de pénalité | 12 |
+| 10 | `demo10_ip.ipynb` | Méthodes de points intérieurs | 13 |
+| – | `recuit.ipynb` | Recherche aléatoire et recuit simulé | 04, 16 |
 
 Les images PNG et GIF de `code/`, et celles de `code/img/`, sont produites ou affichées
 par ces notebooks.
