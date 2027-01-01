@@ -27,6 +27,199 @@
 
 \def\RR{\mathbb{R}}
 
+% ------------------------------------------------------------------------------
+% Animations des méthodes de réduction d'intervalle
+%
+% Les itérés sont calculés à la compilation, par les formules du cours.
+% L'exemple se change ici: fonction, dérivée, intervalle et échelles verticales.
+% Le texte des trois pages « animation » est alors à adapter aussi.
+% ------------------------------------------------------------------------------
+
+\usepackage{tikz}
+\usetikzlibrary{patterns}
+
+\newcommand{\animf}[1]{((#1)-2*ln(#1))}  % fonction à minimiser
+\newcommand{\animg}[1]{(1-2/(#1))}       % sa dérivée
+\def\animA{0.5}
+\def\animB{5}
+\def\animN{6}                            % nombre d'évaluations (section dorée, Fibonacci)
+\def\animI{5}                            % nombre d'itérations des trois méthodes
+\def\animeps{0.05}                       % décalage du dernier point de Fibonacci
+\newcommand{\animYf}[1]{(1.95*((#1)-0.5))}
+\newcommand{\animYg}[1]{(0.72*((#1)+3.05))}
+
+% Valeurs calculées, rangées par nom: \animset{nom}{expression}, \animget{nom}
+\newcommand{\animset}[2]{\expandafter\xdef\csname anim:#1\endcsname{\fpeval{#2}}}
+\newcommand{\animget}[1]{\csname anim:#1\endcsname}
+\newcommand{\animnum}[2][3]{\pgfmathprintnumber[fixed,fixed zerofill,precision=#1]{#2}}
+
+% Positions relatives de x^G et x^D dans l'intervalle, à l'itération k
+\animset{F0}{1}
+\animset{F1}{1}
+\foreach \num in {2,...,\animN}{%
+  \animset{F\num}{\animget{F\the\numexpr\num-1}+\animget{F\the\numexpr\num-2}}}
+\foreach \iter in {1,...,\animI}{%
+  \animset{or:pG\iter}{1-(sqrt(5)-1)/2}%
+  \animset{or:pD\iter}{(sqrt(5)-1)/2}%
+  \animset{or:eps\iter}{0}%
+  \animset{fib:pG\iter}{\animget{F\the\numexpr\animN-\iter-1}/\animget{F\the\numexpr\animN-\iter+1}}%
+  \animset{fib:pD\iter}{\animget{F\the\numexpr\animN-\iter}/\animget{F\the\numexpr\animN-\iter+1}}%
+  \animset{fib:eps\iter}{\iter=\animN-1 ? \animeps : 0}}
+
+% Section dorée (or) et Fibonacci (fib): a, b sont les bornes, G, D les points,
+% nG, nD valent 1 si le point vient d'être évalué, g vaut 1 si l'on garde [a, D].
+\foreach \meth in {or,fib}{%
+  \animset{\meth:a1}{\animA}%
+  \animset{\meth:b1}{\animB}%
+  \animset{\meth:nG1}{1}%
+  \animset{\meth:nD1}{1}%
+  \foreach \iter in {1,...,\animI}{%
+    \edef\suiv{\the\numexpr\iter+1}%
+    \animset{\meth:G\iter}{\animget{\meth:a\iter}+\animget{\meth:pG\iter}*(\animget{\meth:b\iter}-\animget{\meth:a\iter})}%
+    \animset{\meth:D\iter}{\animget{\meth:a\iter}+\animget{\meth:pD\iter}*(\animget{\meth:b\iter}-\animget{\meth:a\iter})+\animget{\meth:eps\iter}}%
+    \animset{\meth:fG\iter}{\animf{\animget{\meth:G\iter}}}%
+    \animset{\meth:fD\iter}{\animf{\animget{\meth:D\iter}}}%
+    \animset{\meth:g\iter}{\animget{\meth:fG\iter}<\animget{\meth:fD\iter}}%
+    \animset{\meth:a\suiv}{\animget{\meth:g\iter} ? \animget{\meth:a\iter} : \animget{\meth:G\iter}}%
+    \animset{\meth:b\suiv}{\animget{\meth:g\iter} ? \animget{\meth:D\iter} : \animget{\meth:b\iter}}%
+    \animset{\meth:nG\suiv}{\animget{\meth:g\iter}}%
+    \animset{\meth:nD\suiv}{1-\animget{\meth:g\iter}}}}
+% Dernière itération de Fibonacci: le point déjà évalué est x^G, le nouveau x^D.
+\animset{fib:nG\animI}{0}
+\animset{fib:nD\animI}{1}
+
+% Bisection (bis): c est le milieu, g vaut 1 si l'on remplace a par c.
+\animset{bis:a1}{\animA}
+\animset{bis:b1}{\animB}
+\foreach \iter in {1,...,\animI}{%
+  \edef\suiv{\the\numexpr\iter+1}%
+  \animset{bis:c\iter}{(\animget{bis:a\iter}+\animget{bis:b\iter})/2}%
+  \animset{bis:gc\iter}{\animg{\animget{bis:c\iter}}}%
+  \animset{bis:g\iter}{\animg{\animget{bis:a\iter}}*\animget{bis:gc\iter}>0}%
+  \animset{bis:a\suiv}{\animget{bis:g\iter} ? \animget{bis:c\iter} : \animget{bis:a\iter}}%
+  \animset{bis:b\suiv}{\animget{bis:g\iter} ? \animget{bis:b\iter} : \animget{bis:c\iter}}}
+
+% Étapes: deux par itération (calcul des points, puis décision), et le bilan.
+\newcommand{\animetape}{%
+  \pgfmathtruncatemacro{\bilan}{\insertoverlaynumber>2*\animI}%
+  \pgfmathtruncatemacro{\iter}{min(\animI,div(\insertoverlaynumber+1,2))}%
+  \pgfmathtruncatemacro{\suiv}{\iter+1}%
+  \pgfmathtruncatemacro{\decision}{max(\bilan,1-mod(\insertoverlaynumber,2))}}
+
+\tikzset{
+  nouveau/.style={circle,draw=red,fill=red,inner sep=0pt,minimum size=5pt},
+  connu/.style={circle,draw=blue,fill=white,line width=1pt,inner sep=0pt,minimum size=4.5pt},
+  elimine/.style={pattern=north east lines,pattern color=black!45}}
+
+% Ordonnée de la barre de l'itération #1, sous le graphe
+\newcommand{\animY}[1]{-0.58-0.37*(#1)}
+
+% Fond commun. #1: méthode, #2: nom de la longueur, #3: décalage de son indice
+\newcommand{\animfond}[3]{%
+  \path[use as bounding box] (0.1,-2.95) rectangle (7.85,2.9);
+  % parties déjà éliminées, puis partie éliminée à l'itération courante
+  \fill[black!12] (\animA,0) rectangle (\animget{#1:a\iter},2.85);
+  \fill[black!12] (\animget{#1:b\iter},0) rectangle (\animB,2.85);
+  \ifnum\decision=1
+    \fill[elimine] (\animget{#1:a\iter},0) rectangle (\animget{#1:a\suiv},2.85);
+    \fill[elimine] (\animget{#1:b\suiv},0) rectangle (\animget{#1:b\iter},2.85);
+  \fi
+  \draw (\animA,0) -- (\animB,0);
+  \foreach \grad in {1,...,5} \draw (\grad,0) -- (\grad,-0.07) node[below,font=\tiny,inner sep=1pt] {\grad};
+  % intervalles successifs
+  \pgfmathtruncatemacro{\rangmax}{\iter+\decision}%
+  \foreach \rang in {1,...,\rangmax}{%
+    \pgfmathtruncatemacro{\indice}{\rang-1+#3}%
+    \draw[line width=1.6pt] (\animget{#1:a\rang},{\animY{\rang}}) -- (\animget{#1:b\rang},{\animY{\rang}});
+    \foreach \bout in {a,b}
+      \draw[line width=1pt] (\animget{#1:\bout\rang},{\animY{\rang}-0.1}) -- +(0,0.2);
+    \node[right,font=\scriptsize] at (\animB,{\animY{\rang}})
+      {$#2_{\indice}=\animnum{\fpeval{\animget{#1:b\rang}-\animget{#1:a\rang}}}$};
+  }%
+}
+
+% Section dorée et Fibonacci. #1: méthode, #2: texte du bilan
+\newcommand{\animsection}[2]{%
+\animetape
+\begin{tikzpicture}[x=1.72cm,y=1cm]
+  \animfond{#1}{d}{1}
+  \draw[thick,domain=\animA:\animB,samples=90,smooth] plot (\x,{\animYf{\animf{\x}}});
+  \node[font=\small] at (4.3,2.5) {$f$};
+  \foreach \rang in {1,...,\iter} \foreach \pt in {G,D}{%
+    \ifnum\animget{#1:n\pt\rang}=1 \def\etat{nouveau}\else\def\etat{connu}\fi
+    \ifnum\rang=\iter
+      \draw[dashed] (\animget{#1:\pt\rang},{\animYf{\animget{#1:f\pt\rang}}}) -- (\animget{#1:\pt\rang},{\animY{\rang}});
+      \node[\etat] at (\animget{#1:\pt\rang},{\animYf{\animget{#1:f\pt\rang}}}) {};
+    \fi
+    \node[\etat] at (\animget{#1:\pt\rang},{\animY{\rang}}) {};
+  }%
+  \node[left,font=\small,inner sep=2pt] at (\animget{#1:G\iter},-0.52) {$x^G$};
+  \node[right,font=\small,inner sep=2pt] at (\animget{#1:D\iter},-0.52) {$x^D$};
+  % texte
+  \begin{scope}[shift={(5.1,0)},every node/.style={anchor=north west,inner xsep=0pt,font=\small}]
+    \ifnum\bilan=1
+      \node[text width=4.6cm] at (0,2.95) {#2};
+    \else
+      \node at (0,2.95) {\textcolor{blue}{Itération \iter}};
+      \foreach \pt/\haut in {G/2.4,D/1.9}{%
+        \ifnum\animget{#1:n\pt\iter}=1 \def\etat{nouveau}\else\def\etat{connu}\fi
+        \node[\etat,anchor=center] at (0.06,\haut-0.29) {};
+        \node at (0.2,\haut) {$f(x^\pt)=f(\animnum{\animget{#1:\pt\iter}})=\animnum{\animget{#1:f\pt\iter}}$};}
+      \ifnum\decision=1
+        \ifnum\animget{#1:g\iter}=1
+          \node at (0,1.3) {$f(x^G) < f(x^D)$};
+          \node at (0,0.8) {$\Rightarrow$ poser $x_{\max} = x^D$};
+        \else
+          \node at (0,1.3) {$f(x^G) > f(x^D)$};
+          \node at (0,0.8) {$\Rightarrow$ poser $x_{\min} = x^G$};
+        \fi
+      \fi
+    \fi
+  \end{scope}
+  \node[nouveau] at (6.35,-2.25) {};
+  \node[right,font=\scriptsize] at (6.4,-2.25) {nouvelle évaluation};
+  \node[connu] at (6.35,-2.65) {};
+  \node[right,font=\scriptsize] at (6.4,-2.65) {valeur déjà calculée};
+\end{tikzpicture}}
+
+% Bisection. #1: texte du bilan
+\newcommand{\animbisection}[1]{%
+\animetape
+\begin{tikzpicture}[x=1.72cm,y=1cm]
+  \animfond{bis}{L}{0}
+  \draw[black!60] (\animA,{\animYg{0}}) -- (\animB,{\animYg{0}}) node[above left,font=\scriptsize,inner sep=1pt] {$g=0$};
+  \draw[thick,domain=\animA:\animB,samples=90,smooth] plot (\x,{\animYg{\animg{\x}}});
+  \node[font=\small] at (0.95,1.9) {$g$};
+  \foreach \bout in {a,b}{%
+    \draw[dashed] (\animget{bis:\bout\iter},{\animYg{\animg{\animget{bis:\bout\iter}}}}) -- (\animget{bis:\bout\iter},{\animY{\iter}});
+    \node[connu] at (\animget{bis:\bout\iter},{\animYg{\animg{\animget{bis:\bout\iter}}}}) {};}
+  \node[left,font=\small,inner sep=2pt] at (\animget{bis:a\iter},-0.52) {$a$};
+  \node[right,font=\small,inner sep=2pt] at (\animget{bis:b\iter},-0.52) {$b$};
+  \foreach \rang in {1,...,\iter} \node[nouveau] at (\animget{bis:c\rang},{\animY{\rang}}) {};
+  \draw[dashed,red] (\animget{bis:c\iter},{\animYg{\animget{bis:gc\iter}}}) -- (\animget{bis:c\iter},{\animY{\iter}});
+  \node[nouveau] at (\animget{bis:c\iter},{\animYg{\animget{bis:gc\iter}}}) {};
+  \node[above,font=\small,text=red] at (\animget{bis:c\iter},{\animYg{\animget{bis:gc\iter}}}) {$c$};
+  \begin{scope}[shift={(5.1,0)},every node/.style={anchor=north west,inner xsep=0pt,font=\small}]
+    \ifnum\bilan=1
+      \node[text width=4.6cm] at (0,2.95) {#1};
+    \else
+      \node at (0,2.95) {\textcolor{blue}{Itération \iter}};
+      \node at (0,2.45) {$g(a) < 0 < g(b)$};
+      \node at (0,1.95) {$c = \frac{a+b}{2} = \animnum{\animget{bis:c\iter}}$};
+      \node at (0,1.45) {$g(c) = \animnum{\animget{bis:gc\iter}}$};
+      \ifnum\decision=1
+        \ifnum\animget{bis:g\iter}=1
+          \node at (0,0.9) {$g(a)g(c) > 0$};
+          \node at (0,0.4) {$\Rightarrow$ poser $a := c$};
+        \else
+          \node at (0,0.9) {$g(a)g(c) < 0$};
+          \node at (0,0.4) {$\Rightarrow$ poser $b := c$};
+        \fi
+      \fi
+    \fi
+  \end{scope}
+\end{tikzpicture}}
+
 \begin{document}
 \frame{\titlepage}
 
@@ -158,6 +351,30 @@ Si $N$ est fixé à l'avance, la \textcolor{blue}{méthode de Fibonacci} est opt
 
 \end{frame}
 
+\begin{frame}<1-11|handout:11>
+\frametitle{Section dorée: animation}
+
+\small
+Minimiser $f(x) = x - 2 \ln x$ sur $[0.5, 5]$, avec $\varepsilon = 0.5$. La partie hachurée est éliminée.
+
+\smallskip
+
+{\centering
+\animsection{or}{%
+\textcolor{blue}{Arrêt}: $d_6 \leq \varepsilon$.
+
+\medskip
+$x^* \in [\animnum{\animget{or:a6}}, \animnum{\animget{or:b6}}]$
+
+\medskip
+6 évaluations, et $d_6 = d_1/\tau^5$.
+
+\medskip
+La solution est $x^* = 2$.}
+\par}
+
+\end{frame}
+
 \begin{frame}
 \frametitle{Fonctions continues}
 	
@@ -233,6 +450,30 @@ Sinon, poser $b := c$.
 
 \end{description}
 	
+\end{frame}
+
+\begin{frame}<1-11|handout:11>
+\frametitle{Bisection: animation}
+
+\small
+Annuler $g(x) = f'(x) = 1 - \frac{2}{x}$ sur $[0.5, 5]$, où $f(x) = x - 2 \ln x$, avec $\delta = 0.15$.
+
+\smallskip
+
+{\centering
+\animbisection{%
+\textcolor{blue}{Arrêt}: $L_5 \leq \delta$.
+
+\medskip
+$\overline{x} \in [\animnum{\animget{bis:a6}}, \animnum{\animget{bis:b6}}]$
+
+\medskip
+5 itérations, et $L_5 = L_0/2^5$.
+
+\medskip
+La solution est $\overline{x} = 2$.}
+\par}
+
 \end{frame}
 
 \begin{frame}
@@ -738,6 +979,30 @@ $$
 d_N = \frac{d_{N-1}}{2}
 $$
 Pour remédier à cette situation, le dernier point est plutôt placé à une distance $\epsilon$ (à gauche ou à droite) de celui s'y trouvant déjà.
+\end{frame}
+
+\begin{frame}<1-11|handout:11>
+\frametitle{Fibonacci: animation}
+
+\small
+Minimiser $f(x) = x - 2 \ln x$ sur $[0.5, 5]$, avec $N = 6$ évaluations et $\epsilon = 0.05$ pour la dernière.
+
+\smallskip
+
+{\centering
+\animsection{fib}{%
+\textcolor{blue}{Arrêt}: $N = 6$ évaluations.
+
+\medskip
+$x^* \in [\animnum{\animget{fib:a6}}, \animnum{\animget{fib:b6}}]$
+
+\medskip
+$d_6 = d_1/F_6 = d_1/13$.
+
+\medskip
+Section dorée, avec autant d'évaluations: $d_6 = \animnum{\fpeval{\animget{or:b6}-\animget{or:a6}}}$.}
+\par}
+
 \end{frame}
 
 \begin{frame}
