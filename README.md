@@ -43,10 +43,12 @@ NLP/
 ## Notebooks Julia
 
 Le dossier `code/` reprend les notebooks du dossier `NLP/` du dépôt
-[optim](https://github.com/fbastin/optim).
+[optim](https://github.com/fbastin/optim), ainsi que `introJulia.ipynb` et
+`sur la fonction dual.ipynb`, copiés du même dépôt.
 
 | Fichier | Sujet | Présentations |
 | :--- | :--- | :--- |
+| `introJulia.ipynb` | Introduction à Julia : installation, paquets, bloc-notes, bases du langage | – |
 | `points critiques.ipynb`, `hermite_explanation.md` | Points critiques ; construction de la fonction de `fonction_hermite.pdf` | 01 |
 | `univariate.ipynb` | Optimisation de fonctions univariées | 02 |
 | `newton.ipynb` | Méthode de Newton | 03, 05 |
@@ -63,11 +65,13 @@ Le dossier `code/` reprend les notebooks du dossier `NLP/` du dépôt
 | `SecondOrderOptimisers.ipynb` | Région de confiance avec la bibliothèque SecondOrderOptimisers.jl : Steihaug-Toint sans matrice, préconditionnement, BFGS | 06 à 08 |
 | `projectedgradient.ipynb` | Méthodes de projection | 09 |
 | `kkt.ipynb` | Conditions de Karush-Kuhn-Tucker | 10 |
+| `sur la fonction dual.ipynb` | Signe des multiplicateurs dans JuMP : fonctions `dual` et `shadow_price` | 10 |
 | `kkt_secondorder.ipynb` | Conditions KKT du deuxième ordre | 11 |
 | `penalty.ipynb` | Méthodes de pénalité | 12 |
 | `ip.ipynb` | Méthodes de points intérieurs | 13 |
 
-Les images PNG et GIF de `code/` sont produites ou affichées par ces notebooks.
+Les images PNG et GIF de `code/`, et celles de `code/img/`, sont produites ou affichées
+par ces notebooks.
 
 ### Environnement Julia
 
