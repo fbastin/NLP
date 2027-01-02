@@ -40,6 +40,27 @@ NLP/
 | **15** | Optimisation sans contraintes : taux de convergence (aperçu commun, compléments pour IFT 6515) | [`slides/15_Noncontraint-TauxConvergence.tex`](slides/15_Noncontraint-TauxConvergence.tex) | [`pdf/15_Noncontraint-TauxConvergence.pdf`](pdf/15_Noncontraint-TauxConvergence.pdf) |
 | **16** | Optimisation sans contraintes : méthodes sans dérivées et pas aléatoires (aperçu commun, compléments pour IFT 6515) | [`slides/16_Noncontraint-SansDerivees.tex`](slides/16_Noncontraint-SansDerivees.tex) | [`pdf/16_Noncontraint-SansDerivees.pdf`](pdf/16_Noncontraint-SansDerivees.pdf) |
 
+## Utilisation de l'IA générative
+
+L'utilisation d'outils d'IA générative est permise dans le volet numérique des devoirs et dans les
+autres travaux du cours, à la **condition expresse** de la déclarer. Elle est **interdite** dans le
+volet théorique des devoirs et aux examens. La déclaration est jointe au travail remis et indique :
+
+- que l'IA générative a été utilisée ;
+- les outils utilisés, avec le modèle s'il est connu ;
+- les tâches complétées avec l'IA.
+
+Par exemple : « Nous avons utilisé l'IA générative. Outil : opencode, avec le modèle gpt-oss-20b.
+Tâches : première version du code de la recherche linéaire, révision du français du rapport. »
+Les Bibliothèques de l'UdeM proposent aussi un
+[formulaire de déclaration](https://boite-outils.bib.umontreal.ca/c.php?g=743753&p=5377614).
+
+Une utilisation interdite ou non déclarée constitue un plagiat ou une fraude au sens de l'article 1.2 o) du règlement disciplinaire
+([premier cycle](https://secretariatgeneral.umontreal.ca/public/secretariatgeneral/documents/doc_officiels/reglements/enseignement/ens30_3-reglement-disciplinaire-plagiat-fraude-etudiants-premier-cycle.pdf),
+[cycles supérieurs](https://secretariatgeneral.umontreal.ca/public/secretariatgeneral/documents/doc_officiels/reglements/enseignement/ens30_12-reglement-disciplinaire-plagiat-fraude-etudiants-cycles-superieurs.pdf)).
+Avec ou sans IA, vous demeurez responsables de
+l'exactitude de ce que vous remettez.
+
 ## Notebooks Julia
 
 Le dossier `code/` reprend les notebooks du dossier `NLP/` du dépôt
