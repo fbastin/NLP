@@ -44,7 +44,8 @@ NLP/
 
 Le dossier `code/` reprend les notebooks du dossier `NLP/` du dépôt
 [optim](https://github.com/fbastin/optim), ainsi que l'introduction à Julia et
-le notebook sur la fonction `dual`, copiés du même dépôt.
+le notebook sur la fonction `dual`, copiés du même dépôt. L'introduction à Julia y est
+tenue à jour sous le nom `introJulia.ipynb` : les deux fichiers doivent rester identiques.
 
 Le préfixe `demo01_` à `demo10_` donne le numéro de la séance de démonstration où le
 notebook est utilisé. Il ne correspond pas au numéro des présentations, indiqué dans la
