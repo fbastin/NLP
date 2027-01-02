@@ -1,0 +1,20 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Modèle à poids publiés, gratuit pour un temps limité : vérifier avec « opencode models ».
+  "model": "opencode/hy4-flash-free",
+  "share": "disabled",
+  // La dernière règle qui s'applique l'emporte.
+  "permissions": [
+    { "action": "*", "resource": "*", "effect": "deny" },
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    // Le modèle ne doit pas connaître les tests d'avance.
+    { "action": "read", "resource": "*juge.jl", "effect": "deny" },
+    { "action": "read", "resource": "*.ipynb", "effect": "deny" },
+    // Chaque modification de fichier demande votre accord.
+    { "action": "edit", "resource": "*", "effect": "ask" },
+    // Ni commande, ni Internet, ni fichier hors de ce dossier : c'est vous qui exécutez.
+    { "action": "shell", "resource": "*", "effect": "deny" },
+    { "action": "external_directory", "resource": "*", "effect": "deny" }
+  ]
+}

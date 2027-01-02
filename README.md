@@ -81,6 +81,7 @@ dernière colonne. Un notebook sans préfixe n'est rattaché à aucune séance.
 | 3 | `demo03_nonlinearsystems.ipynb` | Systèmes non linéaires | 03, 05 |
 | 4 | `demo04_steepestdescent.ipynb` | Méthode de plus forte pente | 04 |
 | 4 | `demo04_linesearch.ipynb` | Méthodes de recherche linéaire | 04 |
+| 4 | `demo04_opencode/` | Juger du code écrit par une IA : recherche linéaire de Wolfe avec opencode | 04 |
 | 5 | `demo05_Rosenbrock.ipynb`, `rosenbrock.jl` | Fonction de Rosenbrock, généralisée et en deux dimensions | 04 à 08 |
 | 5 | `demo05_BenchmarkProfile.ipynb` | Profils de performance | 04 à 08 |
 | 6 | `demo06_BasicTrustRegion.ipynb`, `btr.jl` | Algorithme de base de région de confiance | 06 |
